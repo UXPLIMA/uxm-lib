@@ -15,9 +15,9 @@ LuckPermsHook.find().flatMap(lp -> lp.prefix(player)).ifPresent(prefix -> applyP
 // PlaceholderAPI: a no-op pass-through without PlaceholderAPI installed:
 String text = PlaceholderApi.apply(player, "Hi %player_name%");
 
-// Region queries against WorldGuard or Towny behind one provider-agnostic contract:
-RegionHooks regions = new RegionHooks();
-WorldGuardRegionService.find().ifPresent(regions::register);   // present-guarded
+// Region queries against WorldGuard, the uxmEssentials guard or Towny behind one provider-agnostic contract.
+// installed() registers whichever of the three the server has; build it per question, it is cheap.
+RegionHooks regions = RegionHooks.installed();
 boolean canBuild = regions.active()
         .map(region -> region.canBuild(player, location))
         .orElse(true);
@@ -31,6 +31,12 @@ Toast.builder()
 // A dependency-free Discord webhook (no JDA, no bot token):
 new DiscordWebhook(url).sendEmbed(DiscordEmbed.colored("Alert", "Server started", 0x00FF00));
 ```
+
+The uxmEssentials guard is reached through uxmEssentials' published API by reflection, so nothing compiles against
+it. Build there means the guard's `break` and `place` actions, interact its `use` and `interact` actions, the split
+its WorldGuard import makes. Its world-wide region is not a region, as WorldGuard's `__global__` is not: a point it
+alone covers is wilderness. The claim lookup (`ClaimProviders`) knows it too, under the key `uxmessentials`: a guard
+region whose ground holds the column is a claim of its owners and members.
 
 The PlaceholderAPI integration also has a write side: register a `PlaceholderProvider` to expose your own
 `%uxm_<prefix>_<params>%` placeholders. A provider is asked about an `OfflinePlayer`, because that is what a

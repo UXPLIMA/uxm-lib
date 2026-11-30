@@ -53,6 +53,7 @@ public final class ClaimProviders {
             new Registration("rclaim", "RClaim", RClaimClaimProvider::new),
             new Registration("xclaim", "XClaim", XClaimClaimProvider::new),
             new Registration("homestead", "Homestead", HomesteadClaimProvider::new),
+            new Registration("uxmessentials", "uxmEssentials", UxmGuardClaimProvider::new),
             new Registration("worldguard", "WorldGuard", WorldGuardClaimProvider::new),
             new Registration("towny", "Towny", TownyClaimProvider::new),
             new Registration("kingdoms", "Kingdoms", KingdomsClaimProvider::new),
