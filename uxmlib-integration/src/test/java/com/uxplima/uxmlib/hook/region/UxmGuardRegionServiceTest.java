@@ -59,6 +59,14 @@ class UxmGuardRegionServiceTest {
     }
 
     @Test
+    void refusesWhenThePresentGuardCannotAnswer() {
+        RegionService guard = service(lobby().withFailingChecks());
+
+        assertThat(guard.canBuild(player(OWNER), at(500, 65, 500))).isFalse();
+        assertThat(guard.canInteract(player(OWNER), at(500, 65, 500))).isFalse();
+    }
+
+    @Test
     void asksInteractOfTheGuardsUseActions() {
         assertThat(service(lobby()).canInteract(player(MEMBER), at(15, 65, 15))).isTrue();
     }

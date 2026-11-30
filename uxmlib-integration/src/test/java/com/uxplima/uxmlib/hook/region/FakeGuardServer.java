@@ -74,6 +74,7 @@ public final class FakeGuardServer {
     private final List<Box> regions = new ArrayList<>();
     private boolean installed = true;
     private boolean guardRunning = true;
+    private boolean checksFail;
 
     public FakeGuardServer region(Box box) {
         regions.add(box);
@@ -83,6 +84,12 @@ public final class FakeGuardServer {
     /** A server where uxmEssentials is not installed at all. */
     public FakeGuardServer withoutEssentials() {
         installed = false;
+        return this;
+    }
+
+    /** A guard whose checks throw, as an uxmEssentials in trouble would. */
+    public FakeGuardServer withFailingChecks() {
+        checksFail = true;
         return this;
     }
 
@@ -153,6 +160,9 @@ public final class FakeGuardServer {
 
         @Override
         public boolean allowed(UUID player, String action, UxmLocation where) {
+            if (checksFail) {
+                throw new IllegalStateException("the guard could not answer");
+            }
             if (!Set.of("break", "place").contains(action)) {
                 return true;
             }

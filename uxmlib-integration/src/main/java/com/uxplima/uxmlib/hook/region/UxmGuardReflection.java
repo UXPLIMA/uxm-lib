@@ -115,7 +115,8 @@ public final class UxmGuardReflection {
 
     /**
      * Whether {@code player} may do every one of {@code actions} at the point, by the guard's rules. True when the
-     * guard is absent: nothing protects the point.
+     * guard is absent: nothing protects the point. False when the guard is there and its answer fails: a protection
+     * that cannot be read is closed, not open.
      */
     public boolean allowed(UUID player, Collection<String> actions, String world, double x, double y, double z) {
         Objects.requireNonNull(player, "player");
@@ -138,8 +139,10 @@ public final class UxmGuardReflection {
             }
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            // The guard is here and could not answer: refuse rather than wave the action through. The binding is
+            // dropped, so the next question binds again, or finds the guard gone and answers as if it were absent.
             bound = null;
-            return true;
+            return false;
         }
     }
 
