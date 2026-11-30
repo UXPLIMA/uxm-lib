@@ -16,6 +16,22 @@ public final class RegionHooks {
 
     private final List<RegionService> candidates = new ArrayList<>();
 
+    /**
+     * The region plugins this server has, in the order a build question is asked of them: WorldGuard, the
+     * uxmEssentials guard, then Towny. A consumer that reads region names asks {@link #everyProvider()} of it and
+     * sees all of them; one that only needs "may this player build" asks {@link #active()}.
+     *
+     * <p>Cheap enough to build per question, which keeps a plugin installed while the server runs working without
+     * a restart.
+     */
+    public static RegionHooks installed() {
+        RegionHooks hooks = new RegionHooks();
+        WorldGuardRegionService.find().ifPresent(hooks::register);
+        UxmGuardRegionService.find().ifPresent(hooks::register);
+        TownyRegionService.find().ifPresent(hooks::register);
+        return hooks;
+    }
+
     /** Register {@code service} as a candidate provider; earlier registrations win. Returns this. */
     public RegionHooks register(RegionService service) {
         candidates.add(Objects.requireNonNull(service, "service"));
