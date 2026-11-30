@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
+
+
+Nothing breaks a caller of 0.12.0. Region filters and claim gates now see the uxmEssentials guard, the region
+protection that replaces WorldGuard on a server running uxmEssentials.
+
+### Added
+
+- `UxmGuardRegionService`: the uxmEssentials guard as a `RegionService`, reached through uxmEssentials' published
+  API by reflection. Build is the guard's `break` and `place` actions, interact its `use` and `interact` actions. The
+  world-wide region is not a region, as WorldGuard's `__global__` is not, so a point only it covers is wilderness.
+  A check that fails while the guard is present answers no.
+- `RegionHooks.installed()`: registers WorldGuard, the uxmEssentials guard and Towny when present, so a consumer no
+  longer lists providers itself. A plugin whose region names come from staff may want to leave Towny out, since a
+  town is named by its founder.
+- `UxmGuardClaimProvider`, key `uxmessentials` under `claims.providers`: a guard region whose ground holds the column
+  is a claim of its owners and members.
+
+### Fixed
+
+- The build fetches the Treasury API from `repo.codemc.io`; `repo.codemc.org` no longer resolves, so a build with
+  no cached copy failed.
+
 ## [0.12.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.11.0...uxm-lib-v0.12.0) (2026-11-18)
 
 
