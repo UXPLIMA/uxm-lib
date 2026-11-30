@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
+
+
+### Features
+
+* **integration:** read uxmEssentials guard regions and claims ([#127](https://github.com/UXPLIMA/uxm-lib/issues/127)) ([f9ffeb9](https://github.com/UXPLIMA/uxm-lib/commit/f9ffeb9076b936ce06562fe6c9482ad25d7ea247))
+
+
+### Bug Fixes
+
+* **build:** fetch the Treasury API from repo.codemc.io ([#128](https://github.com/UXPLIMA/uxm-lib/issues/128)) ([2661b06](https://github.com/UXPLIMA/uxm-lib/commit/2661b0698fe9b7d2e837b11ad1332331bf3ca5db))
+
 ## [0.12.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.11.0...uxm-lib-v0.12.0) (2026-11-18)
 
 
