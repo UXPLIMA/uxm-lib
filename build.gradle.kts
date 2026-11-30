@@ -25,7 +25,7 @@ allprojects {
         // pinning the group here means JitPack is never asked about it at all and a cold build cannot
         // stall on it.
         exclusiveContent {
-            forRepository { maven("https://repo.codemc.org/repository/maven-public/") }
+            forRepository { maven("https://repo.codemc.io/repository/maven-public/") }
             filter { includeGroup("me.lokka30") }
         }
         maven("https://maven.enginehub.org/repo/")        // WorldGuard / WorldEdit
