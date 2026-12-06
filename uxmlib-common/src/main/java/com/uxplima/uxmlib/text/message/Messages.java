@@ -78,7 +78,21 @@ public final class Messages {
      *     say. A call site's own resolver of the same name wins over it.
      */
     public Messages(MessageCatalog catalog, LocaleSource locales, Map<String, Message> channels, TagResolver base) {
-        this.content = new Content(catalog, locales, channels, base);
+        this(catalog, locales, channels, base, LineStyle.NONE);
+    }
+
+    /**
+     * @param lines how a line an operator wrote is painted before {@link #renderLine} draws it: a consumer whose
+     *     house style is a pass over the catalogue, rather than the base resolver, hands that same pass here, or
+     *     the roles in a hologram or menu line reach the player as written. It is kept across every reload.
+     */
+    public Messages(
+            MessageCatalog catalog,
+            LocaleSource locales,
+            Map<String, Message> channels,
+            TagResolver base,
+            LineStyle lines) {
+        this.content = new Content(catalog, locales, channels, base, lines);
     }
 
     /**
@@ -102,7 +116,7 @@ public final class Messages {
      * that is what stops a reload leaving one half of what a player sees behind.
      */
     public void reload(MessageCatalog catalog, LocaleSource locales, Map<String, Message> channels, TagResolver base) {
-        this.content = new Content(catalog, locales, channels, base);
+        this.content = new Content(catalog, locales, channels, base, content.lines());
     }
 
     /** Render {@code key} for {@code viewer}'s locale, substituting {@code resolvers}, and deliver it. */
@@ -148,8 +162,9 @@ public final class Messages {
     /**
      * Draw one line from a configuration file for {@code viewer}. A line written as {@code @key name=value} reads
      * that catalogue entry in the viewer's language, its {@code {name}} tokens and {@code <name>} tags filled from
-     * the arguments; any other line is drawn as written. Both go through the house style every catalogue line
-     * does, so an item, a menu or a hologram an owner writes looks like the rest.
+     * the arguments; any other line is painted with the {@link LineStyle} this was built with, in the viewer's
+     * language. Both go through the house style every catalogue line does, so an item, a menu or a hologram an
+     * owner writes looks like the rest.
      */
     public Component renderLine(Audience viewer, String line, TagResolver... resolvers) {
         Objects.requireNonNull(viewer, "viewer");
@@ -158,7 +173,12 @@ public final class Messages {
         Content snapshot = content;
         Optional<CatalogLine> reference = reference(snapshot, line);
         if (reference.isEmpty()) {
-            return parse(snapshot, viewer, line, line, resolvers);
+            return parse(
+                    snapshot,
+                    viewer,
+                    line,
+                    snapshot.lines().paint(line, snapshot.locales().localeOf(viewer)),
+                    resolvers);
         }
         CatalogLine named = reference.get();
         String template = named.fill(entry(snapshot, viewer, named));
@@ -179,7 +199,7 @@ public final class Messages {
         Optional<String> name = Optional.ofNullable(viewerName);
         Optional<CatalogLine> reference = reference(snapshot, line);
         if (reference.isEmpty()) {
-            return parse(snapshot, name, line, line, resolvers);
+            return parse(snapshot, name, line, snapshot.lines().paint(line, locale), resolvers);
         }
         CatalogLine named = reference.get();
         String template = named.fill(snapshot.catalog().template(MessageKey.of(named.key(), named.key()), locale));
@@ -428,11 +448,16 @@ public final class Messages {
      * new one.
      */
     private record Content(
-            MessageCatalog catalog, LocaleSource locales, Map<String, Message> channels, TagResolver base) {
+            MessageCatalog catalog,
+            LocaleSource locales,
+            Map<String, Message> channels,
+            TagResolver base,
+            LineStyle lines) {
         Content {
             Objects.requireNonNull(catalog, "catalog");
             Objects.requireNonNull(locales, "locales");
             Objects.requireNonNull(base, "base");
+            Objects.requireNonNull(lines, "lines");
             channels = Map.copyOf(Objects.requireNonNull(channels, "channels"));
         }
     }
