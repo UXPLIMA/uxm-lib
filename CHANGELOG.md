@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
+
+
+### Features
+
+* **command:** answer a command typed short of its end with its usage ([#135](https://github.com/UXPLIMA/uxm-lib/issues/135)) ([6f6cd7e](https://github.com/UXPLIMA/uxm-lib/commit/6f6cd7e8f25b802602c99c3c34c269b40f988636)), closes [#134](https://github.com/UXPLIMA/uxm-lib/issues/134)
+* **common:** paint an operator's line in the house style in renderLine ([#133](https://github.com/UXPLIMA/uxm-lib/issues/133)) ([d77be63](https://github.com/UXPLIMA/uxm-lib/commit/d77be63b3eb292f0da8d32ebf60376f9ebd18d1b)), closes [#131](https://github.com/UXPLIMA/uxm-lib/issues/131)
+
+
+### Bug Fixes
+
+* **network:** wait for a frame on its way before closing the link ([#132](https://github.com/UXPLIMA/uxm-lib/issues/132)) ([6ae36a9](https://github.com/UXPLIMA/uxm-lib/commit/6ae36a95e778c5f6ef25be0b63761c923a835dbb)), closes [#130](https://github.com/UXPLIMA/uxm-lib/issues/130)
+
 ## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
 
 
