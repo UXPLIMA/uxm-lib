@@ -132,6 +132,15 @@ public interface CommandMessages {
         return red("You must wait " + Durations.format(remaining) + " before using this again.");
     }
 
+    /**
+     * The first line of what a word that cannot end the command answers when run on its own, above one line
+     * for each command it leads to, laid out like a help page.
+     */
+    default Component usageHeader(Locale locale) {
+        Objects.requireNonNull(locale, "locale");
+        return Component.text("Usage:", NamedTextColor.YELLOW);
+    }
+
     /** The header line of a help page, e.g. {@code /home help (1/3)}. */
     default Component helpHeader(Locale locale, String command, int page, int pages) {
         Objects.requireNonNull(locale, "locale");

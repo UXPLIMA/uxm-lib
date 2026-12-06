@@ -14,6 +14,8 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.uxplima.uxmlib.command.Cmd;
 import com.uxplima.uxmlib.command.Gate;
@@ -58,7 +60,82 @@ final class BrigadierRenderer {
         if (command.help()) {
             root.then(HelpRenderer.helpLiteral(command.name(), model.branches(), resolvers));
         }
-        return root.build();
+        if (root.getCommand() == null) {
+            // The command's own word always runs: with no bare branch of its own it shows what the command does.
+            root.executes(
+                    command.help()
+                            ? HelpRenderer.firstPage(command.name(), model.branches(), resolvers)
+                            : HelpRenderer.usage(command.name(), model.branches(), resolvers));
+        }
+        LiteralCommandNode<CommandSourceStack> node = root.build();
+        answerIncomplete(node, List.of(), command.name(), routesOf(model.branches()));
+        return node;
+    }
+
+    /** One way of writing a branch: the names of the nodes on its path, words then arguments. */
+    private record Route(BranchModel branch, List<String> names) {}
+
+    private static List<Route> routesOf(List<BranchModel> branches) {
+        List<Route> routes = new ArrayList<>();
+        for (BranchModel branch : branches) {
+            String[] literals = branch.literals();
+            List<String[]> spellings = new ArrayList<>();
+            if (literals.length == 0) {
+                spellings.add(literals);
+            } else {
+                spellings.addAll(spellingsOf(branch, literals));
+                branch.localizedAliases().forEach((word, tags) -> {
+                    String[] spelling = literals.clone();
+                    spelling[spelling.length - 1] = word;
+                    spellings.add(spelling);
+                });
+            }
+            for (String[] spelling : spellings) {
+                List<String> names = new ArrayList<>(Arrays.asList(spelling));
+                branch.args().forEach(arg -> names.add(arg.name()));
+                routes.add(new Route(branch, List.copyOf(names)));
+            }
+        }
+        return routes;
+    }
+
+    /**
+     * Give every node that cannot end the command an answer of its own: the commands it leads to. Brigadier
+     * otherwise answers {@code /plots board} or a command one argument short with its own "Unknown or
+     * incomplete command", in English and in its colours.
+     *
+     * <p>Brigadier keeps one node per name, and adding a node under a name that is taken merges it into the
+     * one already there and gives it the added node's executor. So the answer goes in only where no branch
+     * ends, after the whole tree is built: put in while building, it would replace the executor of a branch
+     * that ends at the same word and had been added first.
+     */
+    private void answerIncomplete(
+            CommandNode<CommandSourceStack> node, List<String> path, String rootName, List<Route> routes) {
+        for (CommandNode<CommandSourceStack> child : List.copyOf(node.getChildren())) {
+            List<String> at = new ArrayList<>(path);
+            at.add(child.getName());
+            if (child.getCommand() == null && !child.getChildren().isEmpty()) {
+                List<BranchModel> below = routes.stream()
+                        .filter(route -> route.names().size() >= at.size()
+                                && route.names().subList(0, at.size()).equals(at))
+                        .map(Route::branch)
+                        .distinct()
+                        .toList();
+                node.addChild(answering(child, HelpRenderer.usage(rootName, below, resolvers)));
+            }
+            answerIncomplete(child, at, rootName, routes);
+        }
+    }
+
+    /** A bare node of the same name and kind as {@code node} whose only content is {@code answer}. */
+    private static CommandNode<CommandSourceStack> answering(
+            CommandNode<CommandSourceStack> node, com.mojang.brigadier.Command<CommandSourceStack> answer) {
+        if (node instanceof ArgumentCommandNode<CommandSourceStack, ?> argument) {
+            return Cmd.argument(argument.getName(), argument.getType())
+                    .executes(answer)
+                    .build();
+        }
+        return Cmd.literal(node.getName()).executes(answer).build();
     }
 
     /**

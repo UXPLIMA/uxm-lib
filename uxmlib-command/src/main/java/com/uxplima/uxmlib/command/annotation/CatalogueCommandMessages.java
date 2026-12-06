@@ -99,6 +99,11 @@ final class CatalogueCommandMessages implements CommandMessages {
     }
 
     @Override
+    public Component usageHeader(Locale locale) {
+        return line(CommandLine.USAGE_HEADER, locale);
+    }
+
+    @Override
     public Component helpHeader(Locale locale, String command, int page, int pages) {
         return line(
                 CommandLine.HELP_HEADER,
