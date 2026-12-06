@@ -49,14 +49,57 @@ final class HelpRenderer {
     }
 
     /**
+     * What a word that cannot end the command answers when it is run on its own: one line for each command it
+     * leads to that the sender may use, so a player who typed {@code /plots board} or forgot an argument is
+     * shown how to go on and never Brigadier's "Unknown or incomplete command".
+     *
+     * <p>A {@code @Secret} branch is listed only when nothing else lies below the word: the sender has typed
+     * its words already, so naming the arguments it takes advertises nothing.
+     */
+    static com.mojang.brigadier.Command<CommandSourceStack> usage(
+            String root, List<BranchModel> below, ParamResolvers resolvers) {
+        List<Entry> open = entriesOf(below);
+        List<Entry> entries = open.isEmpty() ? entriesOf(below, true) : open;
+        return ctx -> {
+            CommandSourceStack source = ctx.getSource();
+            Locale locale = resolvers.locales().localeOf(Sender.audience(source));
+            CommandMessages messages = resolvers.messages();
+            List<Entry> visible = visibleTo(source, entries);
+            Sender.of(source)
+                    .send(visible.isEmpty() ? messages.noPermission(locale) : usage(root, visible, messages, locale));
+            return 0; // nothing ran, so a command block or a chained command sees a failure
+        };
+    }
+
+    /** The first help page, for a command word that does nothing of its own. */
+    static com.mojang.brigadier.Command<CommandSourceStack> firstPage(
+            String root, List<BranchModel> branches, ParamResolvers resolvers) {
+        List<Entry> entries = entriesOf(branches);
+        return ctx -> show(ctx, root, entries, 1, resolvers);
+    }
+
+    /** The usage reply as one component: the header, then one clickable line per entry. */
+    static Component usage(String root, List<Entry> entries, CommandMessages messages, Locale locale) {
+        Component message = messages.usageHeader(locale);
+        for (Entry entry : entries) {
+            message = message.append(line(root, entry, messages, locale));
+        }
+        return message;
+    }
+
+    /**
      * The help lines for {@code branches}, with any {@code @Secret} branch omitted. Reads each branch's
      * effective annotation views (with any {@link AnnotationReplacer} applied), so a replacer-supplied
      * permission or description shows in help just like a declared one. Package-private for tests.
      */
     static List<Entry> entriesOf(List<BranchModel> branches) {
+        return entriesOf(branches, false);
+    }
+
+    private static List<Entry> entriesOf(List<BranchModel> branches, boolean secretsToo) {
         List<Entry> entries = new ArrayList<>();
         for (BranchModel branch : branches) {
-            if (Secrets.isSecret(branch)) {
+            if (!secretsToo && Secrets.isSecret(branch)) {
                 continue; // @Secret branches are kept off the generated help page
             }
             AnnotatedView methodView = branch.methodView();
