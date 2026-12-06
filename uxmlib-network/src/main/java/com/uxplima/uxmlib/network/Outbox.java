@@ -20,6 +20,8 @@ final class Outbox {
     private final long maxBytes;
     private long bytes;
     private long dropped;
+    /** Whether the writer holds a frame it took and has not finished sending. */
+    private boolean sending;
 
     /**
      * @param capacity the most frames that wait
@@ -57,11 +59,21 @@ final class Outbox {
         }
         byte[] body = waiting.pollFirst();
         bytes -= body.length;
+        sending = true;
         return body;
     }
 
+    /** The writer is done with the frame {@link #next} gave it: sent, or lost with the link. */
+    synchronized void sent() {
+        sending = false;
+    }
+
+    /**
+     * Whether nothing waits and nothing is on its way. A frame the writer has taken still counts until it is
+     * written, so a close that waits for this does not shut the socket under a frame being sent.
+     */
     synchronized boolean isEmpty() {
-        return waiting.isEmpty();
+        return waiting.isEmpty() && !sending;
     }
 
     synchronized long dropped() {

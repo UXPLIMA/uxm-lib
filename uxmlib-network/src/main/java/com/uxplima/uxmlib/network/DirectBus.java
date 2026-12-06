@@ -176,6 +176,10 @@ public final class DirectBus implements Bus {
                     // delivery is at most once, and a line shown twice is worse than one lost with the link.
                     closeSocket();
                     return;
+                } finally {
+                    if (body != null) {
+                        outbox.sent();
+                    }
                 }
             }
         } catch (InterruptedException stopped) {

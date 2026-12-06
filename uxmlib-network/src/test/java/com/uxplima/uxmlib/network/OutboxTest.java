@@ -4,7 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-/** A full outbox drops its oldest frame, and only a frame it really dropped is counted. */
+/**
+ * A full outbox drops its oldest frame, only a frame it really dropped is counted, and a frame on its way still
+ * counts until it is sent.
+ */
 class OutboxTest {
 
     @Test
@@ -33,5 +36,17 @@ class OutboxTest {
         assertThat(box.dropped()).isEqualTo(1);
         assertThat(box.next(0)).hasSize(3);
         assertThat(box.next(0)).hasSize(4);
+    }
+
+    @Test
+    void aFrameTheWriterTookIsWaitedForUntilItIsSent() throws InterruptedException {
+        Outbox box = new Outbox(10, 1_000);
+        box.offer(new byte[] {1});
+
+        box.next(0);
+
+        assertThat(box.isEmpty()).isFalse();
+        box.sent();
+        assertThat(box.isEmpty()).isTrue();
     }
 }
