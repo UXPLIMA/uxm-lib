@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
+
+
+### Features
+
+* **command:** answer a word no command takes with the usage below it ([#140](https://github.com/UXPLIMA/uxm-lib/issues/140)) ([0984efe](https://github.com/UXPLIMA/uxm-lib/commit/0984efef0dcb180d8579e21e6e41847c113a0214)), closes [#139](https://github.com/UXPLIMA/uxm-lib/issues/139)
+
+
+### Bug Fixes
+
+* **ci:** publish one module at a time and go past a refused upload ([#138](https://github.com/UXPLIMA/uxm-lib/issues/138)) ([e17a680](https://github.com/UXPLIMA/uxm-lib/commit/e17a68069b931d5b636d40ad4e8891bcf179992e)), closes [#137](https://github.com/UXPLIMA/uxm-lib/issues/137)
+
 ## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
 
 
