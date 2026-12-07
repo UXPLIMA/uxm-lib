@@ -56,6 +56,16 @@ class IncompleteCommandTest {
         public void give(CommandSender sender, @Arg("player") String player, @Arg("amount") String amount) {
             ran.add("give " + player + " " + amount);
         }
+
+        @Subcommand(value = "info", description = "Read a plot")
+        public void info(CommandSender sender) {
+            ran.add("info");
+        }
+
+        @Subcommand("say")
+        public void say(CommandSender sender, @Arg(value = "text", greedy = true) String text) {
+            ran.add("say " + text);
+        }
     }
 
     /** A word one branch ends at and another passes through, declared in both orders. */
@@ -178,6 +188,57 @@ class IncompleteCommandTest {
         dispatcher.execute("plots board plant rating", source());
 
         assertThat(ran).containsExactly("root", "plant rating");
+        assertThat(said).isEmpty();
+    }
+
+    @Test
+    void aWordNoCommandTakesShowsTheCommandsThereAre() throws CommandSyntaxException {
+        CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(new PlotsCommand());
+
+        dispatcher.execute("plots tga", source());
+
+        assertThat(ran).isEmpty();
+        assertThat(said)
+                .singleElement()
+                .satisfies(line -> assertThat(line)
+                        .startsWith("Usage:")
+                        .contains("/plots board plant <kind>")
+                        .contains("/plots info"));
+    }
+
+    @Test
+    void aWordNoCommandBelowAWordTakesShowsTheCommandsBelowIt() throws CommandSyntaxException {
+        CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(new PlotsCommand());
+
+        dispatcher.execute("plots board grow rating", source());
+
+        assertThat(ran).isEmpty();
+        assertThat(said)
+                .singleElement()
+                .satisfies(line ->
+                        assertThat(line).contains("/plots board plant <kind>").doesNotContain("/plots info"));
+    }
+
+    @Test
+    void moreWordsThanACommandTakesShowHowItIsWrittenAndRunNothing() throws CommandSyntaxException {
+        CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(new PlotsCommand());
+
+        dispatcher.execute("plots info now please", source());
+        dispatcher.execute("plots board plant rating twice", source());
+
+        assertThat(ran).isEmpty();
+        assertThat(said).hasSize(2);
+        assertThat(said.get(0)).contains("/plots info - Read a plot").doesNotContain("board");
+        assertThat(said.get(1)).contains("/plots board plant <kind>").doesNotContain("info");
+    }
+
+    @Test
+    void anArgumentThatTakesTheRestStillTakesIt() throws CommandSyntaxException {
+        CommandDispatcher<CommandSourceStack> dispatcher = dispatcher(new PlotsCommand());
+
+        dispatcher.execute("plots say hello there world", source());
+
+        assertThat(ran).containsExactly("say hello there world");
         assertThat(said).isEmpty();
     }
 

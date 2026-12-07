@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -68,8 +69,66 @@ final class BrigadierRenderer {
                             : HelpRenderer.usage(command.name(), model.branches(), resolvers));
         }
         LiteralCommandNode<CommandSourceStack> node = root.build();
-        answerIncomplete(node, List.of(), command.name(), routesOf(model.branches()));
+        List<Route> routes = routesOf(model.branches());
+        answerIncomplete(node, List.of(), command.name(), routes);
+        answerStray(node, List.of(), command.name(), routes, command.help());
         return node;
+    }
+
+    /** The argument that takes whatever was typed where the command expected nothing more, or no such word. */
+    private static final String STRAY = "words";
+
+    /**
+     * Give every node that takes no argument an answer for words it was not written to take: an unknown
+     * subcommand, or more after a command that is complete. Brigadier otherwise answers both with its own
+     * "Incorrect argument for command", in English and in its colours, and the sender is left to guess
+     * what the command does take.
+     *
+     * <p>The answer is the usage of every command below the node, so {@code /plots tga} lists the
+     * commands of {@code /plots} and {@code /plots info now} shows how {@code /plots info} is written. A
+     * node that already takes an argument is left alone: its own argument reads the word, and the error
+     * it gives is about the value. A greedy node has nothing after it to answer.
+     */
+    private void answerStray(
+            CommandNode<CommandSourceStack> node,
+            List<String> path,
+            String rootName,
+            List<Route> routes,
+            boolean help) {
+        for (CommandNode<CommandSourceStack> child : List.copyOf(node.getChildren())) {
+            List<String> at = new ArrayList<>(path);
+            at.add(child.getName());
+            answerStray(child, at, rootName, routes, false);
+        }
+        if (takesTheRest(node)
+                || node.getChildren().stream().anyMatch(child -> child instanceof ArgumentCommandNode<?, ?>)) {
+            return;
+        }
+        List<BranchModel> below = routes.stream()
+                .filter(route -> route.names().size() >= path.size()
+                        && route.names().subList(0, path.size()).equals(path))
+                .map(Route::branch)
+                .distinct()
+                .toList();
+        if (below.isEmpty()) {
+            return;
+        }
+        com.mojang.brigadier.Command<CommandSourceStack> answer = help
+                ? HelpRenderer.firstPage(rootName, below, resolvers)
+                : HelpRenderer.usage(rootName, below, resolvers);
+        node.addChild(Cmd.argument(STRAY, StringArgumentType.greedyString())
+                .executes(answer)
+                .build());
+    }
+
+    /** Whether {@code node} reads everything after it, so nothing can be left over. */
+    private static boolean takesTheRest(CommandNode<CommandSourceStack> node) {
+        if (!(node instanceof ArgumentCommandNode<CommandSourceStack, ?> argument)) {
+            return false;
+        }
+        return argument.getType() instanceof FlagArgumentType
+                || (argument.getType() instanceof StringArgumentType string
+                        && string.getType() == StringArgumentType.StringType.GREEDY_PHRASE);
     }
 
     /** One way of writing a branch: the names of the nodes on its path, words then arguments. */
