@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
+
+
+Nothing breaks a caller of 0.13.0. A player never sees Brigadier's "Unknown or incomplete command" from an annotated
+command, and an operator's own lines can use the theme's roles.
+
+### Added
+
+- A word that cannot end a command now runs: `/plots board`, or a command one argument short, lists the commands
+  below it that the sender may use, as clickable help lines. The command's own word, when no bare branch exists,
+  shows the first help page (or the list when help is off). The list opens with the new catalog key
+  `command.usage-header` (`CommandMessages.usageHeader`, default `<yellow>Usage:`); write it in your language files
+  in your own style.
+- `LineStyle` and a `Messages` constructor that takes one: `renderLine` paints a line that names no catalog entry
+  (a line an operator wrote in a config) with it, in the reader's language, so theme roles such as `<muted>` work in
+  operator lines. `Styler::tokens` fits it. Without one a line is drawn as written, as before.
+
+### Fixed
+
+- `DirectBus` no longer closes the socket under a frame it is still writing, so a frame published just before
+  `close()` is sent.
+
 ## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
 
 
