@@ -3,15 +3,24 @@
 ## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
 
 
-### Features
+Nothing breaks a caller of 0.13.0. A player never sees Brigadier's "Unknown or incomplete command" from an annotated
+command, and an operator's own lines can use the theme's roles.
 
-* **command:** answer a command typed short of its end with its usage ([#135](https://github.com/UXPLIMA/uxm-lib/issues/135)) ([6f6cd7e](https://github.com/UXPLIMA/uxm-lib/commit/6f6cd7e8f25b802602c99c3c34c269b40f988636)), closes [#134](https://github.com/UXPLIMA/uxm-lib/issues/134)
-* **common:** paint an operator's line in the house style in renderLine ([#133](https://github.com/UXPLIMA/uxm-lib/issues/133)) ([d77be63](https://github.com/UXPLIMA/uxm-lib/commit/d77be63b3eb292f0da8d32ebf60376f9ebd18d1b)), closes [#131](https://github.com/UXPLIMA/uxm-lib/issues/131)
+### Added
 
+- A word that cannot end a command now runs: `/plots board`, or a command one argument short, lists the commands
+  below it that the sender may use, as clickable help lines. The command's own word, when no bare branch exists,
+  shows the first help page (or the list when help is off). The list opens with the new catalog key
+  `command.usage-header` (`CommandMessages.usageHeader`, default `<yellow>Usage:`); write it in your language files
+  in your own style.
+- `LineStyle` and a `Messages` constructor that takes one: `renderLine` paints a line that names no catalog entry
+  (a line an operator wrote in a config) with it, in the reader's language, so theme roles such as `<muted>` work in
+  operator lines. `Styler::tokens` fits it. Without one a line is drawn as written, as before.
 
-### Bug Fixes
+### Fixed
 
-* **network:** wait for a frame on its way before closing the link ([#132](https://github.com/UXPLIMA/uxm-lib/issues/132)) ([6ae36a9](https://github.com/UXPLIMA/uxm-lib/commit/6ae36a95e778c5f6ef25be0b63761c923a835dbb)), closes [#130](https://github.com/UXPLIMA/uxm-lib/issues/130)
+- `DirectBus` no longer closes the socket under a frame it is still writing, so a frame published just before
+  `close()` is sent.
 
 ## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
 
