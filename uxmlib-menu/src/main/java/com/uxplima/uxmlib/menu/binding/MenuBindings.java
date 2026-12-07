@@ -25,6 +25,7 @@ import com.uxplima.uxmlib.menu.providers.ContentProvider;
 import com.uxplima.uxmlib.menu.runtime.MenuActionContext;
 import com.uxplima.uxmlib.menu.runtime.MenuContext;
 import com.uxplima.uxmlib.menu.spec.ContentRegionSpec;
+import com.uxplima.uxmlib.menu.spec.Continuation;
 import com.uxplima.uxmlib.menu.spec.ListControlSyntax;
 import com.uxplima.uxmlib.menu.spec.ListSpec;
 import com.uxplima.uxmlib.menu.spec.MenuItemSpec;
@@ -364,6 +365,18 @@ public final class MenuBindings {
      */
     private void addMissing(List<Ref> refs, Predicate<String> known, Set<String> missing) {
         for (Ref ref : refs) {
+            // An input: or confirm: step is the engine's own, so its head is never a registered action. What it runs
+            // afterwards is the plugin's, so those refs are checked instead.
+            if (ref.continuation().isPresent()) {
+                switch (ref.continuation().get()) {
+                    case Continuation.Input input -> addMissing(input.onCancel(), known, missing);
+                    case Continuation.Confirm confirm -> {
+                        addMissing(confirm.onYes(), known, missing);
+                        addMissing(confirm.onNo(), known, missing);
+                    }
+                }
+                continue;
+            }
             if (!known.test(ref.resolve(known).id())) {
                 missing.add(ref.id());
             }
