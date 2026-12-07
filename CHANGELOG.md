@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **common:** paint the bare words of a partly coloured title ([#143](https://github.com/UXPLIMA/uxm-lib/issues/143)) ([061c346](https://github.com/UXPLIMA/uxm-lib/commit/061c346eccc9f2e991ebc0606a37950380cebbb1)), closes [#142](https://github.com/UXPLIMA/uxm-lib/issues/142)
+* **menu:** check what a confirm or input step runs, not its head ([#146](https://github.com/UXPLIMA/uxm-lib/issues/146)) ([2b78949](https://github.com/UXPLIMA/uxm-lib/commit/2b789499cd56cb93bef423cf1840baa4063ffa32)), closes [#145](https://github.com/UXPLIMA/uxm-lib/issues/145)
+
 ## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
 
 
