@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
+
+
+Nothing breaks a caller of 0.15.0.
+
+### Fixed
+
+- A tile title that colours only part of itself, such as `Level <value>3`, paints its bare words in the title colour.
+  The word "Level" read in the client's own purple lore colour.
+- A window file whose action list holds a confirm or input step no longer warns at start that nothing answers it.
+  The check reads the actions the step runs rather than the step's own head.
+
 ## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
 
 
