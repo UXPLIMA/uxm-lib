@@ -53,4 +53,28 @@ class MenuBindingsValidationTest {
         assertThat(bindings.validate(List.of(spec)))
                 .containsExactlyInAnyOrder("argument_", "argumnet_words", "balanse", "drag_nmae", "inputs", "offer");
     }
+
+    @Test
+    void aConfirmStepIsTheEnginesAndItsBranchesAreChecked() {
+        bindings.action("shop:buy", ctx -> {});
+        MenuSpec spec = new MenuSpecLoader().parse("""
+                title = "Shop"
+                rows = 1
+                items {
+                  buy {
+                    slot = 0, material = PAPER, name = "Buy"
+                    click {
+                      left {
+                        do    = "confirm:buy"
+                        title = "Buy it?"
+                        yes   = ["shop:buy"]
+                        no    = ["shop:nevermind"]
+                      }
+                    }
+                  }
+                }
+                """);
+
+        assertThat(bindings.validate(List.of(spec))).containsExactly("shop:nevermind");
+    }
 }
