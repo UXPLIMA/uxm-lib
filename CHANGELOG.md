@@ -3,10 +3,14 @@
 ## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
 
 
-### Bug Fixes
+Nothing breaks a caller of 0.15.0.
 
-* **common:** paint the bare words of a partly coloured title ([#143](https://github.com/UXPLIMA/uxm-lib/issues/143)) ([061c346](https://github.com/UXPLIMA/uxm-lib/commit/061c346eccc9f2e991ebc0606a37950380cebbb1)), closes [#142](https://github.com/UXPLIMA/uxm-lib/issues/142)
-* **menu:** check what a confirm or input step runs, not its head ([#146](https://github.com/UXPLIMA/uxm-lib/issues/146)) ([2b78949](https://github.com/UXPLIMA/uxm-lib/commit/2b789499cd56cb93bef423cf1840baa4063ffa32)), closes [#145](https://github.com/UXPLIMA/uxm-lib/issues/145)
+### Fixed
+
+- A tile title that colours only part of itself, such as `Level <value>3`, paints its bare words in the title colour.
+  The word "Level" read in the client's own purple lore colour.
+- A window file whose action list holds a confirm or input step no longer warns at start that nothing answers it.
+  The check reads the actions the step runs rather than the step's own head.
 
 ## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
 
