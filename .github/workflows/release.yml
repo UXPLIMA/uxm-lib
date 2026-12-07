@@ -45,7 +45,12 @@ jobs:
           UXPLIMA_NEXUS_USER: ${{ secrets.UXPLIMA_NEXUS_USER }}
           UXPLIMA_NEXUS_PASS: ${{ secrets.UXPLIMA_NEXUS_PASS }}
           VERSION: ${{ needs.release-please.outputs.version }}
-        run: ./gradlew build publish -PprojectVersion="$VERSION"
+        # One upload at a time: the repository answers a burst of parallel uploads with 429 Too Many Requests,
+        # and a version it holds part of cannot be uploaded again. --continue uploads every module it can, so a
+        # re-run after a failure fills in what is missing (each module already there answers 409).
+        run: |
+          ./gradlew build -PprojectVersion="$VERSION"
+          ./gradlew publish --no-parallel --continue -PprojectVersion="$VERSION"
       - env:
           VERSION: ${{ needs.release-please.outputs.version }}
         run: |
