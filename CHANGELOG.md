@@ -3,14 +3,20 @@
 ## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
 
 
-### Features
+Nothing breaks a caller of 0.14.0. Use this release instead of 0.14.0: the 0.14.0 upload stopped half way, and
+`uxmlib-schematic` and `uxmlib-storage` 0.14.0 cannot be resolved.
 
-* **command:** answer a word no command takes with the usage below it ([#140](https://github.com/UXPLIMA/uxm-lib/issues/140)) ([0984efe](https://github.com/UXPLIMA/uxm-lib/commit/0984efef0dcb180d8579e21e6e41847c113a0214)), closes [#139](https://github.com/UXPLIMA/uxm-lib/issues/139)
+### Added
 
+- A word no command takes, or extra words after a command that takes no more, now answers with the commands below
+  that point as clickable help lines, the same list a command typed short of its end shows. `/plots nosuch` shows
+  the first help page (or the list when help is off), `/plots info now please` the usage of `info`. A greedy
+  argument still takes the rest of the line.
 
-### Bug Fixes
+### Fixed
 
-* **ci:** publish one module at a time and go past a refused upload ([#138](https://github.com/UXPLIMA/uxm-lib/issues/138)) ([e17a680](https://github.com/UXPLIMA/uxm-lib/commit/e17a68069b931d5b636d40ad4e8891bcf179992e)), closes [#137](https://github.com/UXPLIMA/uxm-lib/issues/137)
+- The release job publishes one module at a time and goes on past a version the repository already holds, so a
+  refused or repeated upload no longer leaves modules without a pom.
 
 ## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
 
