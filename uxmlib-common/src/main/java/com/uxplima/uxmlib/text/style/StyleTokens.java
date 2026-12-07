@@ -257,10 +257,16 @@ public final class StyleTokens {
         return painted(theme, text, arc.isEmpty() ? theme.gradient(HEADER) : arc);
     }
 
-    /** {@code text} across {@code stops}: the gradient, the one stop flat, or the accent when there is none. */
+    /**
+     * {@code text} across {@code stops}: the gradient, the one stop flat, or the accent when there is none.
+     *
+     * <p>A text that already colours some of itself keeps those colours, and the words around them take the first
+     * stop. A title such as {@code Level <value>3} used to come back untouched because its number was coloured, and
+     * the word "Level" then read in the client's own purple lore colour.
+     */
     private static Component painted(Theme theme, Component text, List<TextColor> stops) {
         if (coloured(text)) {
-            return text;
+            return text.colorIfAbsent(stops.isEmpty() ? theme.colour("accent") : stops.get(0));
         }
         if (stops.size() < 2) {
             return text.color(stops.size() == 1 ? stops.get(0) : theme.colour("accent"));
