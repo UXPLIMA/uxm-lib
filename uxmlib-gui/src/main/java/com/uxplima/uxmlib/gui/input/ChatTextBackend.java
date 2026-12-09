@@ -77,6 +77,9 @@ final class ChatTextBackend implements TextInputBackend, Listener {
                 player.getUniqueId(),
                 text -> outcome.accept(new InputResult.Submitted(text)),
                 System.currentTimeMillis() + PROMPT_EXPIRY.toMillis());
+        // A client cannot open chat over a container, so the menu the prompt came from closes first. Closing it does
+        // not cancel the prompt: only the next chat line, a cancel keyword or the expiry ends it.
+        player.closeInventory();
         player.sendMessage(prompt);
     }
 
