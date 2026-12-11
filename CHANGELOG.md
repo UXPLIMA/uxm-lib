@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.15.2](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.1...uxm-lib-v0.15.2) (2026-12-11)
+
+
+Nothing breaks a caller of 0.15.1.
+
+### Fixed
+
+- A text input in `chat` mode closes the menu before it sends its prompt. A client cannot open chat over a
+  container, so the player had to close the menu first. Closing does not cancel the prompt.
+- The property, back and delete buttons of an editor hide the client's own tooltip lines, as menu tiles do. An
+  armour or tool icon showed its armour points or attack damage under the editor's lines.
+
 ## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
 
 
