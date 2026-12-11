@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.2](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.1...uxm-lib-v0.15.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **gui:** close the menu before a chat text prompt ([#148](https://github.com/UXPLIMA/uxm-lib/issues/148)) ([c1f06be](https://github.com/UXPLIMA/uxm-lib/commit/c1f06beb6a6f8009b53f1c23e42d6caef2f7442c)), closes [#147](https://github.com/UXPLIMA/uxm-lib/issues/147)
+* **menu:** hide the client's own lines on editor buttons ([#151](https://github.com/UXPLIMA/uxm-lib/issues/151)) ([1c3f475](https://github.com/UXPLIMA/uxm-lib/commit/1c3f475b6df66c5eba8e151dcaed24366ac1c4fe)), closes [#150](https://github.com/UXPLIMA/uxm-lib/issues/150)
+
 ## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
 
 
