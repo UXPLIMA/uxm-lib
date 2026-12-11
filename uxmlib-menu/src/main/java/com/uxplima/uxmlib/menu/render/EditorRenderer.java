@@ -94,7 +94,10 @@ public final class EditorRenderer {
         Component value = property.drawnValue(viewer)
                 .orElseGet(() -> guiText.text(viewer, spec.valueLore(), Map.of("value", property.valueLore(viewer))));
         Component title = guiText.text(viewer, property.label());
+        // Without the client's own lines: an armour or tool icon drew its armour points or attack damage under
+        // whatever the property wrote.
         return ItemBuilder.of(property.icon())
+                .vanillaTooltip(false)
                 .name(Tiles.blankName())
                 .lore(Tiles.titled(theme.get(), title, body(viewer, spec, property, title, value)))
                 .build();
@@ -144,6 +147,7 @@ public final class EditorRenderer {
     private void paintBack(Inventory inv, EditorSpec spec, EditorState state, Player viewer) {
         EntityEditorLayout layout = spec.layout();
         ItemStack back = ItemBuilder.of(layout.backIcon())
+                .vanillaTooltip(false)
                 .name(guiText.text(viewer, spec.backName()))
                 .build();
         inv.setItem(layout.backSlot(), back);
@@ -165,6 +169,7 @@ public final class EditorRenderer {
         }
         EntityEditorLayout layout = spec.layout();
         ItemStack delete = ItemBuilder.of(layout.deleteIcon())
+                .vanillaTooltip(false)
                 .name(guiText.text(viewer, spec.deleteName().orElseThrow()))
                 .build();
         int slot = layout.deleteSlot().getAsInt();
