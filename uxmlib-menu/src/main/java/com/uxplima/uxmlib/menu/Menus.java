@@ -840,12 +840,14 @@ public final class Menus {
                 }
             }));
         }
-        buttons.add(new BedrockButton(renderer.plainMessage(viewer, spec.backName()), null));
-        handlers.add(() -> scheduler.entity(viewer, () -> {
-            if (viewer.isOnline()) {
-                spec.onBack().accept(viewer);
-            }
-        }));
+        if (spec.hasBack()) {
+            buttons.add(new BedrockButton(renderer.plainMessage(viewer, spec.backName()), null));
+            handlers.add(() -> scheduler.entity(viewer, () -> {
+                if (viewer.isOnline()) {
+                    spec.onBack().accept(viewer);
+                }
+            }));
+        }
         spec.deleteName().ifPresent(name -> {
             buttons.add(new BedrockButton(renderer.plainMessage(viewer, name), null));
             handlers.add(() -> scheduler.entity(viewer, () -> {
