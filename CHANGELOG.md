@@ -3,9 +3,14 @@
 ## [0.16.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.2...uxm-lib-v0.16.0) (2026-12-12)
 
 
-### Features
+Nothing breaks a caller of 0.15.2.
 
-* **menu:** let an editor with nothing behind it draw no back button ([#152](https://github.com/UXPLIMA/uxm-lib/issues/152)) ([1920d23](https://github.com/UXPLIMA/uxm-lib/commit/1920d231b1f3c8813df56b532268cb6584783067)), closes [#153](https://github.com/UXPLIMA/uxm-lib/issues/153)
+### Added
+
+- `EditorSpec.Builder.withoutBack()` builds an editor with no back button, for an editor with nothing behind it,
+  such as a settings panel a command opens. The back slot shows the frame, and the Bedrock form has no back button.
+  `EditorSpec.hasBack()` says which kind a spec is. Such a spec names no back label or callback, and a delete on it
+  is gated in the caller's own handler, because the engine's confirm sends "no" to where the back button would be.
 
 ## [0.15.2](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.1...uxm-lib-v0.15.2) (2026-12-11)
 
