@@ -22,6 +22,10 @@ import org.jspecify.annotations.Nullable;
  * delete label with its confirm title, the function that derives the live property list from the subject, and the
  * back and delete callbacks.
  *
+ * <p>An editor with nothing to go back to, one a player opens straight from a command, is built {@link
+ * Builder#withoutBack()}: it draws no back button and leaves the back slot to the frame, because a button that only
+ * closes the window is one the player already has in their escape key.
+ *
  * <p>This is the engine's editor surface, opened through {@link Menus#openEditor}, and it is type-erased on the
  * subject ({@code Object}): the engine routes clicks and re-renders without ever naming the edited type. A caller
  * that wants its own type back closes over it in the property provider and the callbacks, which is what
@@ -56,6 +60,7 @@ public final class EditorSpec {
 
     private final String action;
 
+    private final boolean hasBack;
     private final String backName;
     private final @Nullable Delete delete;
     private final Function<@Nullable Object, List<EditableProperty>> properties;
@@ -81,10 +86,24 @@ public final class EditorSpec {
         this.description = builder.description == null ? "" : builder.description;
         this.detailsHeader = builder.detailsHeader == null ? "" : builder.detailsHeader;
         this.action = builder.action == null ? "" : builder.action;
-        this.backName = Objects.requireNonNull(builder.backName, "backName");
         this.delete = builder.delete;
         this.properties = Objects.requireNonNull(builder.properties, "properties");
-        this.onBack = Objects.requireNonNull(builder.onBack, "onBack");
+        if (builder.withoutBack) {
+            if (builder.backName != null || builder.onBack != null) {
+                throw new IllegalStateException("an editor without a back button names no back label or callback");
+            }
+            if (delete != null && delete.confirmTitle() != null) {
+                // The engine's confirm sends a "no" back where the back button goes; with none, it has nowhere to go.
+                throw new IllegalStateException("an editor without a back button gates its delete in its own handler");
+            }
+            this.hasBack = false;
+            this.backName = "";
+            this.onBack = viewer -> {};
+        } else {
+            this.hasBack = true;
+            this.backName = Objects.requireNonNull(builder.backName, "backName");
+            this.onBack = Objects.requireNonNull(builder.onBack, "onBack");
+        }
     }
 
     /** Start building an editor spec; required fields are validated at {@link Builder#build}. */
@@ -130,6 +149,12 @@ public final class EditorSpec {
         return action;
     }
 
+    /** Whether this editor draws a back button; one built {@link Builder#withoutBack()} does not. */
+    public boolean hasBack() {
+        return hasBack;
+    }
+
+    /** The catalogue key of the back button's name; empty when the editor {@linkplain #hasBack() has none}. */
     public String backName() {
         return backName;
     }
@@ -143,6 +168,7 @@ public final class EditorSpec {
         return delete == null ? Optional.empty() : Optional.ofNullable(delete.confirmTitle());
     }
 
+    /** What the back button does; does nothing when the editor {@linkplain #hasBack() has none}. */
     public Consumer<Player> onBack() {
         return onBack;
     }
@@ -184,6 +210,7 @@ public final class EditorSpec {
         private @Nullable Delete delete;
         private @Nullable Function<@Nullable Object, List<EditableProperty>> properties;
         private @Nullable Consumer<Player> onBack;
+        private boolean withoutBack;
 
         private Builder() {}
 
@@ -255,6 +282,16 @@ public final class EditorSpec {
                     Objects.requireNonNull(deleteName, "deleteName"),
                     null,
                     Objects.requireNonNull(onDelete, "onDelete"));
+            return this;
+        }
+
+        /**
+         * Draw no back button: for an editor with nothing behind it, such as one a command opens. The back slot is
+         * left to the frame, and neither {@link #backName} nor {@link #onBack} is named. A delete it carries is gated
+         * in the caller's own handler, because the engine's confirm returns a "no" to where the back button goes.
+         */
+        public Builder withoutBack() {
+            this.withoutBack = true;
             return this;
         }
 

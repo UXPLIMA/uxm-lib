@@ -143,8 +143,14 @@ public final class EditorRenderer {
         return lore.build();
     }
 
-    /** Paint the back button and record it as a plain-button slot whose click runs the spec's back callback. */
+    /**
+     * Paint the back button and record it as a plain-button slot whose click runs the spec's back callback. An editor
+     * without one leaves the slot to the frame it was filled with.
+     */
     private void paintBack(Inventory inv, EditorSpec spec, EditorState state, Player viewer) {
+        if (!spec.hasBack()) {
+            return;
+        }
         EntityEditorLayout layout = spec.layout();
         ItemStack back = ItemBuilder.of(layout.backIcon())
                 .vanillaTooltip(false)
