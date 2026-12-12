@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.2...uxm-lib-v0.16.0) (2026-12-12)
+
+
+### Features
+
+* **menu:** let an editor with nothing behind it draw no back button ([#152](https://github.com/UXPLIMA/uxm-lib/issues/152)) ([1920d23](https://github.com/UXPLIMA/uxm-lib/commit/1920d231b1f3c8813df56b532268cb6584783067)), closes [#153](https://github.com/UXPLIMA/uxm-lib/issues/153)
+
 ## [0.15.2](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.1...uxm-lib-v0.15.2) (2026-12-11)
 
 
