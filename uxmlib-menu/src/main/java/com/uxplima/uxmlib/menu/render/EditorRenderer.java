@@ -79,7 +79,7 @@ public final class EditorRenderer {
         for (int i = 0; i < drawn; i++) {
             EditableProperty property = props.get(i);
             int slot = slots.get(i);
-            inv.setItem(slot, propertyButton(viewer, spec, property));
+            inv.setItem(slot, propertyButton(viewer, spec, property, slot));
             state.recordProperty(slot, property);
         }
     }
@@ -90,7 +90,7 @@ public final class EditorRenderer {
      * tooltip's body and leave the lore opening on the generic word every property shares ("setting") rather than
      * on the setting the player is looking at.
      */
-    private ItemStack propertyButton(Player viewer, EditorSpec spec, EditableProperty property) {
+    private ItemStack propertyButton(Player viewer, EditorSpec spec, EditableProperty property, int slot) {
         Component value = property.drawnValue(viewer)
                 .orElseGet(() -> guiText.text(viewer, spec.valueLore(), Map.of("value", property.valueLore(viewer))));
         Component title = guiText.text(viewer, property.label());
@@ -99,7 +99,7 @@ public final class EditorRenderer {
         return ItemBuilder.of(property.icon())
                 .vanillaTooltip(false)
                 .name(Tiles.blankName())
-                .lore(Tiles.titled(theme.get(), title, body(viewer, spec, property, title, value)))
+                .lore(Tiles.titled(theme.get(), title, body(viewer, spec, property, title, value), slot))
                 .build();
     }
 

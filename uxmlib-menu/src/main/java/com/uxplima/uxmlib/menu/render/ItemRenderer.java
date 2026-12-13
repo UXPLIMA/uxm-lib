@@ -276,7 +276,21 @@ public final class ItemRenderer {
         return PlainTextComponentSerializer.plainText().serialize(guiText.text(viewer, key));
     }
 
+    /**
+     * {@code item} drawn for {@code ctx}, its title painted with the theme's {@code header}: the form for an item with
+     * no place of its own in a window, such as a fill drawn once and copied into every free slot.
+     */
     public ItemStack render(MenuItemSpec item, MenuContext ctx) {
+        return render(item, ctx, -1);
+    }
+
+    /**
+     * {@code item} drawn for {@code ctx} in {@code slot}, its title painted for that slot: in its meaning's gradient
+     * when it is written in one, otherwise with the arc the theme's wheel holds there, so two neighbouring tiles never
+     * read in the same colour and no menu file names one ({@link Tiles#titled(Theme, Component, List, int)}). A
+     * negative slot paints with the header.
+     */
+    public ItemStack render(MenuItemSpec item, MenuContext ctx, int slot) {
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(ctx, "ctx");
         String materialSpec = resolveMaterialSpec(item.material(), ctx);
@@ -290,7 +304,8 @@ public final class ItemRenderer {
         // A tile writes its title on the first lore line under a blank name; a lore-less button keeps
         // the one-line name it was written with.
         boolean untitled = Tiles.isUntitled(name, lore);
-        List<Component> titled = Tiles.titled(theme.get(), name, lore);
+        List<Component> titled =
+                slot < 0 ? Tiles.titled(theme.get(), name, lore) : Tiles.titled(theme.get(), name, lore, slot);
         Component shown = untitled ? name : Tiles.blankName();
         ItemStack built = applyDecor(builderFor(base, materialSpec).name(shown).lore(titled), item.decor(), ctx)
                 .build();

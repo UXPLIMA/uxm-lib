@@ -151,6 +151,13 @@ names a role instead, `<h:'REWARDS':good>`. A sweep of your own is a named gradi
 `<h:'REWARDS':mint>`. The library never picks for you: which tiles look alike is a decision about one
 interface, and only the file that knows what the tiles are about can make it.
 
+A tile drawn for its position reads its meaning first. A title written wholly in `<bad>`, `<warn>`,
+`<good>` or `<money>` means danger, attention, money or coins, and takes the gradient the theme names after
+that role (`gradients { bad = [ red, gold ] }`), in every slot of every menu. A title wholly in any other
+role colour, such as `<value>`, was coloured by a catalogue and takes the wheel instead; a title in a
+colour no role holds (a rank's own red) or only partly coloured keeps its colours. The menu engine draws
+every tile of a menu file and every editor setting this way, with the tile's slot as its position.
+
 ## Scheduling (Folia-ready)
 
 One `Scheduler` interface covers Paper's four schedulers; build it once and inject it everywhere. Every
