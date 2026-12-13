@@ -107,11 +107,9 @@ are in a message catalogue: a key is looked up in the language of the viewer, a 
 the roles of the theme, and a line that starts with `tile:` is drawn as the whole tooltip through
 `MenuTiles`. The library parses no text of its own, so it decides no look and holds no language.
 
-A tile line that names no colour, `tile: @menu.warps`, is painted for the slot it is drawn in: the menu
-engine writes the slot in, so the tile takes the wheel's arc there and its neighbours take the next ones. A
-title its catalogue line wrote in `<bad>`, `<good>`, `<money>` or `<warn>` reads in that meaning's gradient
-instead, in whatever slot it sits. This is the form a menu file uses; naming a colour on the line is for a
-tile drawn outside a window, where there is no slot.
+A tile line that names no colour, `tile: @menu.warps`, takes the wheel's arc at the slot it is drawn in;
+a title its catalogue wrote in `<bad>`, `<good>`, `<money>` or `<warn>` reads in that meaning's gradient
+in any slot. Naming a colour on the line is for a tile drawn outside a window, where there is no slot.
 
 A tile line takes its closing sentence from `<key>.action` under the block it names, and a word written as
 `action:@<key>` on that line takes it from the key named there instead. A tile whose click answers a
@@ -399,5 +397,4 @@ to the backend that asked and nowhere else, never back to the client, and never 
   `MenuSpecLoader` reads, and reading it back gives the same model. What it cannot keep is the
   file the operator typed: a comment is dropped, key order is the writer's own, and a shorthand
   (`fill-item`, `update-interval`, a `pattern` template) comes back as the canonical form of the
-  model it produced. A plugin that offers an in-game editor tells its operators to keep their own
-  notes somewhere the editor does not rewrite.
+  model it produced, so an in-game editor's operators keep their notes where it does not write.
