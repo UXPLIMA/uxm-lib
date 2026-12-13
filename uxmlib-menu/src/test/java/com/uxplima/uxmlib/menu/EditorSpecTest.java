@@ -56,6 +56,36 @@ class EditorSpecTest {
     }
 
     @Test
+    void aDeleteButtonCarriesTheWordsUnderItsTitle() {
+        EditorSpec spec = base().backName("back")
+                .onBack(viewer -> {})
+                .onDelete("delete", "delete this?", (viewer, subject) -> {})
+                .deleteLore("delete-lore")
+                .build();
+
+        assertThat(spec.deleteLore()).isEqualTo("delete-lore");
+    }
+
+    @Test
+    void aDeleteButtonWithoutWordsIsDrawnAsItsName() {
+        EditorSpec spec = base().backName("back")
+                .onBack(viewer -> {})
+                .onDelete("delete", "delete this?", (viewer, subject) -> {})
+                .build();
+
+        assertThat(spec.deleteLore()).isEmpty();
+    }
+
+    @Test
+    void anEditorWithoutADeleteButtonHasNoDeleteWords() {
+        assertThatThrownBy(() -> base().backName("back")
+                        .onBack(viewer -> {})
+                        .deleteLore("delete-lore")
+                        .build())
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void anEditorWithABackButtonStillNeedsItsLabel() {
         assertThatThrownBy(() -> base().onBack(viewer -> {}).build()).isInstanceOf(NullPointerException.class);
     }

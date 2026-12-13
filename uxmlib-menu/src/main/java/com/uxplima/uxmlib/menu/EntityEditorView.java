@@ -79,6 +79,9 @@ public final class EntityEditorView<T> {
             // no reopens this editor. The title is deliberately not handed to the spec: the engine gates a delete
             // itself when it has one, and this view gating as well is two identical windows in a row.
             specBuilder.onDelete(builder.deleteName, (player, subject) -> confirmDelete(player, require(subject)));
+            if (builder.deleteLore != null) {
+                specBuilder.deleteLore(builder.deleteLore);
+            }
         }
         this.spec = specBuilder.build();
     }
@@ -136,6 +139,7 @@ public final class EntityEditorView<T> {
         private @Nullable String backName;
         private @Nullable String deleteName;
         private @Nullable String deleteConfirmTitle;
+        private @Nullable String deleteLore;
         private @Nullable Function<T, List<EditableProperty>> properties;
         private @Nullable Consumer<Player> onBack;
         private @Nullable BiConsumer<Player, T> onDelete;
@@ -190,6 +194,12 @@ public final class EntityEditorView<T> {
             this.deleteName = Objects.requireNonNull(deleteName, "deleteName");
             this.deleteConfirmTitle = Objects.requireNonNull(deleteConfirmTitle, "deleteConfirmTitle");
             this.onDelete = Objects.requireNonNull(onDelete, "onDelete");
+            return this;
+        }
+
+        /** The catalogue key of the words under the delete button's title; see {@link EditorSpec#deleteLore()}. */
+        public Builder<T> deleteLore(String deleteLore) {
+            this.deleteLore = Objects.requireNonNull(deleteLore, "deleteLore");
             return this;
         }
 
