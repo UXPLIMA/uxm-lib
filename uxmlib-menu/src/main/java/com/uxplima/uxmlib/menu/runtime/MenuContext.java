@@ -87,6 +87,13 @@ public final class MenuContext {
      */
     private final Set<String> typedLocals;
 
+    /**
+     * The slot the item being drawn sits in, or -1 while no single item is being drawn. A binding that builds a tile
+     * in code reads it to paint the title the way a tile line written in a file is painted: with the wheel's arc at
+     * the slot, so two neighbours differ.
+     */
+    private final int slot;
+
     private MenuContext(
             Player viewer,
             @Nullable Object subject,
@@ -98,7 +105,8 @@ public final class MenuContext {
             Map<String, Object> passthrough,
             Map<String, PagedListView> pagedViews,
             Set<String> markupArguments,
-            Set<String> typedLocals) {
+            Set<String> typedLocals,
+            int slot) {
         this.viewer = Objects.requireNonNull(viewer, "viewer");
         this.subject = subject;
         this.page = page;
@@ -110,6 +118,7 @@ public final class MenuContext {
         this.pagedViews = Objects.requireNonNull(pagedViews, "pagedViews");
         this.markupArguments = Objects.requireNonNull(markupArguments, "markupArguments");
         this.typedLocals = Objects.requireNonNull(typedLocals, "typedLocals");
+        this.slot = slot;
     }
 
     /** Opens a fresh context with no list element bound yet and a single-page count until the renderer knows better. */
@@ -135,7 +144,30 @@ public final class MenuContext {
                 Map.of(),
                 Map.of(),
                 Set.of(),
-                Set.of());
+                Set.of(),
+                -1);
+    }
+
+    /** The slot the item being drawn sits in, or -1 while no single item is being drawn. */
+    public int slot() {
+        return slot;
+    }
+
+    /** A copy for drawing the item in {@code slot}. The renderer makes one per item it draws. */
+    public MenuContext withSlot(int slot) {
+        return new MenuContext(
+                viewer,
+                subject,
+                page,
+                pageCount,
+                entry,
+                arguments,
+                localPlaceholders,
+                passthrough,
+                pagedViews,
+                markupArguments,
+                typedLocals,
+                slot);
     }
 
     public Player viewer() {
@@ -227,7 +259,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /** A copy on a new page, used when the renderer or listener advances pagination; resets nothing else. */
@@ -243,7 +276,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /** A copy carrying the page count the renderer computed, so a registered {@code %max_page%} can read it. */
@@ -259,7 +293,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /**
@@ -280,7 +315,8 @@ public final class MenuContext {
                 passthrough,
                 Map.copyOf(pagedViews),
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /**
@@ -301,7 +337,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /**
@@ -331,7 +368,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 Set.copyOf(names),
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /**
@@ -368,7 +406,8 @@ public final class MenuContext {
                 passthrough,
                 pagedViews,
                 markupArguments,
-                Set.copyOf(typed));
+                Set.copyOf(typed),
+                slot);
     }
 
     /**
@@ -419,7 +458,8 @@ public final class MenuContext {
                 Map.copyOf(merged),
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 
     /**
@@ -442,6 +482,7 @@ public final class MenuContext {
                 Map.copyOf(merged),
                 pagedViews,
                 markupArguments,
-                typedLocals);
+                typedLocals,
+                slot);
     }
 }
