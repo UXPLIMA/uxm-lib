@@ -20,10 +20,10 @@ import com.uxplima.uxmlib.text.style.Styler;
  * A menu tile, in the six blocks a window draws: the title, the category under it, the description, the
  * facts, and the line that says what a click does.
  *
- * <p>A menu file draws a tile by writing one lore line of the shape {@code tile:<colour> @<key> [fact ...]}.
- * The colour is a gradient of {@code theme.conf}, a role, or a place on the wheel written as a number, and it
- * is written in the file rather than in the catalogue because which tiles on a screen should look alike is a
- * question about the screen and not about the words. The key names a block of the catalogue, and the facts
+ * <p>A menu file draws a tile by writing one lore line of the shape {@code tile: @<key> [fact ...]}. It names no
+ * colour: the menu engine writes in the slot the tile is drawn in, and a position is painted the way a slot is, with
+ * the wheel's arc there unless the catalogue wrote the title in a meaning. A line drawn outside a window may name
+ * a colour after the mark instead, a gradient of {@code theme.conf}, a role, or a place on the wheel. The key names a block of the catalogue, and the facts
  * name the rows of that block, in the order the file writes them: an operator who wants one fact fewer takes
  * a word off the line, and a translator never sees the layout at all. A fact whose value comes out blank is
  * left out, and the word over the facts with it when none is left: one line serves a row that has a sender and
@@ -114,6 +114,13 @@ public final class MenuTiles {
 
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
+    /**
+     * A colour written as a wheel position, which is what the menu engine writes in for a tile line that names no
+     * colour: the slot the tile sits in. It is painted the way a slot is, so a title its catalogue wrote in a meaning
+     * ({@code bad}, {@code good}, {@code money}, {@code warn}) still reads in that meaning's gradient.
+     */
+    private static final Pattern POSITION = Pattern.compile("\\d{1,4}");
+
     private final Messages messages;
     private final Styler styler;
 
@@ -178,7 +185,11 @@ public final class MenuTiles {
         if (spec.draws(ACTION) && has(viewer, action)) {
             lore.action(words(viewer, action, resolvers));
         }
-        return Tiles.titled(styler.theme(), words(viewer, spec.key + TITLE, resolvers), lore.build(), spec.colour);
+        Component title = words(viewer, spec.key + TITLE, resolvers);
+        if (POSITION.matcher(spec.colour).matches()) {
+            return Tiles.titled(styler.theme(), title, lore.build(), Integer.parseInt(spec.colour));
+        }
+        return Tiles.titled(styler.theme(), title, lore.build(), spec.colour);
     }
 
     /** The line of the catalogue at {@code path}, in the language of the viewer, with the values written in. */

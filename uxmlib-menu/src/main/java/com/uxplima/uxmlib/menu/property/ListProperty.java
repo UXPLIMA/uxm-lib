@@ -172,7 +172,7 @@ public final class ListProperty implements EditableProperty {
 
     /** A gesture-aware engine entry button: shift-left edits, shift-right removes, left moves up, right moves down. */
     private SelectorButton engineEntryButton(PropertyClick click, String entry, int index, int slot) {
-        ItemStack icon = entryIcon(click, entry);
+        ItemStack icon = entryIcon(click, entry, slot);
         ChildClickHandler handler = (rightClick, shiftClick) -> {
             if (shiftClick && !rightClick) {
                 edit(click, index, entry);
@@ -187,13 +187,14 @@ public final class ListProperty implements EditableProperty {
         return new SelectorButton(slot, icon, handler);
     }
 
-    private ItemStack entryIcon(PropertyClick click, String entry) {
+    private ItemStack entryIcon(PropertyClick click, String entry, int slot) {
         return ItemBuilder.of(layout.entryIcon())
                 .name(Tiles.blankName())
                 .lore(Tiles.titled(
                         theme.get(),
                         guiText.text(click.viewer(), keys.entryName(), Map.of("entry", entry)),
-                        guiText.text(click.viewer(), keys.entryHints())))
+                        guiText.text(click.viewer(), keys.entryHints()),
+                        slot))
                 .build();
     }
 

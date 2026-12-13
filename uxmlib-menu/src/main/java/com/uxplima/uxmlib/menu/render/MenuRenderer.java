@@ -384,7 +384,8 @@ public final class MenuRenderer {
                 continue;
             }
             MenuItemSpec item = entry.getValue();
-            playerInv.setItem(BottomSlots.rawToPlayerSlot(rawSlot, topSize), itemRenderer.render(item, staticCtx));
+            playerInv.setItem(
+                    BottomSlots.rawToPlayerSlot(rawSlot, topSize), itemRenderer.render(item, staticCtx, rawSlot));
             clickSink.accept(rawSlot, new RenderedSlot(routedAs(item, staticCtx, paged), null));
         }
     }
@@ -499,7 +500,7 @@ public final class MenuRenderer {
                 continue;
             }
             MenuItemSpec item = entry.getValue();
-            inv.setItem(slot, itemRenderer.render(item, ctx));
+            inv.setItem(slot, itemRenderer.render(item, ctx, slot));
             clickSink.accept(slot, new RenderedSlot(routedAs(item, ctx, paged), null));
         }
         return placed;
@@ -561,7 +562,7 @@ public final class MenuRenderer {
                 inv.setItem(slot, null);
                 continue;
             }
-            inv.setItem(slot, itemRenderer.render(cell, staticCtx));
+            inv.setItem(slot, itemRenderer.render(cell, staticCtx, slot));
             drawn.add(slot);
         }
         int place = firstPlace;
@@ -572,7 +573,7 @@ public final class MenuRenderer {
             }
             MenuItemSpec template = ListLayout.atPosition(listSpec.template(), place++);
             MenuContext entryCtx = ctx.withEntry(placement.getValue());
-            inv.setItem(slot, itemRenderer.render(template, entryCtx));
+            inv.setItem(slot, itemRenderer.render(template, entryCtx, slot));
             clickSink.accept(slot, new RenderedSlot(template, placement.getValue()));
             drawn.add(slot);
         }

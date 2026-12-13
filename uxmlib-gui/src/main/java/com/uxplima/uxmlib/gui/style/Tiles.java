@@ -1,15 +1,20 @@
 package com.uxplima.uxmlib.gui.style;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import com.uxplima.uxmlib.text.style.StyleTokens;
 import com.uxplima.uxmlib.text.style.Theme;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Puts the title of a menu tile on the first line of its lore, under a blank name.
@@ -32,6 +37,13 @@ public final class Tiles {
 
     /** The gradient a title takes when the caller names none. */
     private static final String HEADER = "header";
+
+    /**
+     * The roles a title is written in to say what it means: danger, attention, money, coins. A title wholly in one of
+     * them is painted with the theme gradient of the same name, so a delete tile reads red on every screen of every
+     * plugin, whatever slot it sits in.
+     */
+    private static final List<String> MEANINGS = List.of("bad", "warn", "good", "money");
 
     private Tiles() {}
 
@@ -69,12 +81,18 @@ public final class Tiles {
     }
 
     /**
-     * The same, with the title painted with the arc the theme's wheel holds at {@code position}.
+     * The same, with the title painted for the tile at {@code position}: in its meaning's gradient when it means
+     * something, otherwise with the arc the theme's wheel holds at that position.
      *
      * <p>This is what a menu uses when its tiles should differ from each other and no file should have to
      * name a colour to say so: the caller passes the position of the tile and the wheel decides. A theme
      * with no wheel paints every tile with the header, which is the look a server that never asked for the
      * effect should get.
+     *
+     * <p>A title written wholly in {@code bad}, {@code warn}, {@code good} or {@code money} means danger, attention,
+     * money or coins, and takes the theme gradient named after that role when the theme holds one. A title wholly in
+     * any other role colour (a reading colour such as {@code value}) was styled by a catalogue, not by its value, so
+     * the wheel replaces it. A title in a colour no role holds, or only partly coloured, keeps its colours.
      */
     public static Component titled(Theme theme, Component title, Component lore, int position) {
         Objects.requireNonNull(theme, "theme");
@@ -178,11 +196,66 @@ public final class Tiles {
         return line(theme, StyleTokens.paint(theme, title, gradient));
     }
 
-    /** The title line painted with the arc the theme's wheel holds at {@code position}. */
+    /**
+     * The title line for the tile at {@code position}: its meaning's gradient, or the arc the theme's wheel holds
+     * there, as {@link #titled(Theme, Component, Component, int)} describes.
+     */
     public static Component head(Theme theme, Component title, int position) {
         Objects.requireNonNull(theme, "theme");
         Objects.requireNonNull(title, "title");
-        return line(theme, StyleTokens.paint(theme, title, position));
+        return line(theme, painted(theme, title, position));
+    }
+
+    /** {@code title} in its meaning's gradient, or with the wheel's arc at {@code position}. */
+    private static Component painted(Theme theme, Component title, int position) {
+        @Nullable TextColor sole = soleColour(title);
+        if (sole == null || !theme.isRoleColour(sole)) {
+            return StyleTokens.paint(theme, title, position);
+        }
+        Component bare = uncoloured(title);
+        for (String meaning : MEANINGS) {
+            if (theme.hasColour(meaning)
+                    && theme.colour(meaning).equals(sole)
+                    && !theme.gradient(meaning).isEmpty()) {
+                return StyleTokens.paint(theme, bare, meaning);
+            }
+        }
+        return StyleTokens.paint(theme, bare, position);
+    }
+
+    /** The colour every word of {@code title} is drawn in, or {@code null} when a word has none or two differ. */
+    private static @Nullable TextColor soleColour(Component title) {
+        Set<TextColor> seen = new HashSet<>();
+        return everyWordColoured(title, null, seen) && seen.size() == 1
+                ? seen.iterator().next()
+                : null;
+    }
+
+    /** Adds the colour of each word under {@code node} to {@code seen}; false when a word has no colour. */
+    private static boolean everyWordColoured(Component node, @Nullable TextColor inherited, Set<TextColor> seen) {
+        @Nullable TextColor colour = node.color() != null ? node.color() : inherited;
+        boolean words = !(node instanceof TextComponent text) || !text.content().isBlank();
+        if (words) {
+            if (colour == null) {
+                return false;
+            }
+            seen.add(colour);
+        }
+        for (Component child : node.children()) {
+            if (!everyWordColoured(child, colour, seen)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** {@code component} with every colour taken off, root and children, and every other style kept. */
+    private static Component uncoloured(Component component) {
+        List<Component> children = new ArrayList<>(component.children().size());
+        for (Component child : component.children()) {
+            children.add(uncoloured(child));
+        }
+        return component.color(null).children(children);
     }
 
     /** The glyph, the painted title in bold, and the padding either side of them. */

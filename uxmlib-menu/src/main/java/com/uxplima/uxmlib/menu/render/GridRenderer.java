@@ -79,7 +79,7 @@ public final class GridRenderer {
                 continue;
             }
             MenuItemSpec item = content.get(menuSlot);
-            inv.setItem(canvas, item != null ? itemRenderer.render(item, ctx) : spec.emptyIcon());
+            inv.setItem(canvas, item != null ? itemRenderer.render(item, ctx, canvas) : spec.emptyIcon());
             state.recordContent(canvas, menuSlot, item != null);
         }
     }

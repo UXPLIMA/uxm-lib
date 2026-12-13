@@ -276,9 +276,26 @@ public final class ItemRenderer {
         return PlainTextComponentSerializer.plainText().serialize(guiText.text(viewer, key));
     }
 
+    /**
+     * {@code item} drawn for {@code ctx}, its title painted with the theme's {@code header}: the form for an item with
+     * no place of its own in a window, such as a fill drawn once and copied into every free slot.
+     */
     public ItemStack render(MenuItemSpec item, MenuContext ctx) {
+        return render(item, ctx, -1);
+    }
+
+    /**
+     * {@code item} drawn for {@code drawn} in {@code slot}, its title painted for that slot: in its meaning's gradient
+     * when it is written in one, otherwise with the arc the theme's wheel holds there, so two neighbouring tiles never
+     * read in the same colour and no menu file names one ({@link Tiles#titled(Theme, Component, List, int)}). A
+     * negative slot paints with the header.
+     */
+    public ItemStack render(MenuItemSpec item, MenuContext drawn, int slot) {
         Objects.requireNonNull(item, "item");
-        Objects.requireNonNull(ctx, "ctx");
+        Objects.requireNonNull(drawn, "drawn");
+        // A binding that builds a tile in code asks the context where the tile sits, so it can paint the title for
+        // that slot the way a tile line written in the file is painted.
+        MenuContext ctx = slot < 0 ? drawn : drawn.withSlot(slot);
         String materialSpec = resolveMaterialSpec(item.material(), ctx);
         Optional<ItemStack> base = iconProviders.resolve(materialSpec, ctx);
         if (base.isEmpty() && isAir(materialSpec)) {
@@ -286,11 +303,12 @@ public final class ItemRenderer {
             return ItemStack.empty();
         }
         Component name = resolveText(item.name(), ctx);
-        List<Component> lore = combineLore(item, base, ctx);
+        List<Component> lore = combineLore(item, base, ctx, slot);
         // A tile writes its title on the first lore line under a blank name; a lore-less button keeps
         // the one-line name it was written with.
         boolean untitled = Tiles.isUntitled(name, lore);
-        List<Component> titled = Tiles.titled(theme.get(), name, lore);
+        List<Component> titled =
+                slot < 0 ? Tiles.titled(theme.get(), name, lore) : Tiles.titled(theme.get(), name, lore, slot);
         Component shown = untitled ? name : Tiles.blankName();
         ItemStack built = applyDecor(builderFor(base, materialSpec).name(shown).lore(titled), item.decor(), ctx)
                 .build();
@@ -311,8 +329,8 @@ public final class ItemRenderer {
      * stack or a provider item may carry its own) so a plain material, which has no lore of its own, renders
      * identically under any mode.
      */
-    private List<Component> combineLore(MenuItemSpec item, Optional<ItemStack> base, MenuContext ctx) {
-        List<Component> specLore = lore(item, ctx);
+    private List<Component> combineLore(MenuItemSpec item, Optional<ItemStack> base, MenuContext ctx, int slot) {
+        List<Component> specLore = lore(item, ctx, slot);
         if (item.loreMode() == LoreMode.REPLACE) {
             return specLore;
         }
@@ -340,13 +358,37 @@ public final class ItemRenderer {
      * lines) rather than being capped at the spec's fixed line count.
      */
     public List<Component> lore(MenuItemSpec item, MenuContext ctx) {
+        return lore(item, ctx, -1);
+    }
+
+    /** The same for the item drawn in {@code slot}, which a tile line that names no colour is painted for. */
+    private List<Component> lore(MenuItemSpec item, MenuContext ctx, int slot) {
         Objects.requireNonNull(item, "item");
         Objects.requireNonNull(ctx, "ctx");
         List<Component> out = new ArrayList<>(item.lore().size());
         for (String line : item.lore()) {
-            appendLore(line, ctx, out);
+            appendLore(atSlot(line, slot), ctx, out);
         }
         return out;
+    }
+
+    /**
+     * {@code line} with the tile's slot written in as its colour, when it is a tile line that names none.
+     *
+     * <p>A menu file writes {@code tile: @menu.key} and leaves the colour to the window: the tile in slot twelve takes
+     * the wheel's arc at twelve, so two neighbours differ and no file decides which tiles look alike. A line that names
+     * a colour, any other line, and a draw with no slot are handed back as they are.
+     */
+    private static String atSlot(String line, int slot) {
+        String bare = line.startsWith("@") ? line.substring(1) : line;
+        if (slot < 0 || !MenuTiles.marks(bare)) {
+            return line;
+        }
+        String rest = bare.substring(MenuTiles.MARK.length());
+        if (!rest.isEmpty() && !Character.isWhitespace(rest.charAt(0))) {
+            return line;
+        }
+        return MenuTiles.MARK + slot + rest;
     }
 
     /**

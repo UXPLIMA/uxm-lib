@@ -175,6 +175,18 @@ public final class Theme {
         return roles.containsKey(role);
     }
 
+    /**
+     * Whether {@code colour} is the colour of one of this theme's roles.
+     *
+     * <p>A line that arrives in a role colour was styled by a catalogue, which wrote a job rather than a colour, so a
+     * painter may read the job back from it. A colour no role holds (a rank's own red, a lobby's hex) belongs to the
+     * value it came with and is kept.
+     */
+    public boolean isRoleColour(TextColor colour) {
+        Objects.requireNonNull(colour, "colour");
+        return roles.containsValue(colour);
+    }
+
     /** The hex of {@code role} as MiniMessage writes it, for example {@code #38b6ff}. */
     public String hex(String role) {
         return colour(role).asHexString().toLowerCase(Locale.ROOT);
