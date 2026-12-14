@@ -198,12 +198,12 @@ class IncompleteCommandTest {
         dispatcher.execute("plots tga", source());
 
         assertThat(ran).isEmpty();
-        assertThat(said)
-                .singleElement()
-                .satisfies(line -> assertThat(line)
-                        .startsWith("Usage:")
-                        .contains("/plots board plant <kind>")
-                        .contains("/plots info"));
+        assertThat(said).hasSize(2);
+        assertThat(said.get(0)).isEqualTo("There is no /plots tga.");
+        assertThat(said.get(1))
+                .startsWith("Usage:")
+                .contains("/plots board plant <kind>")
+                .contains("/plots info");
     }
 
     @Test
@@ -213,10 +213,9 @@ class IncompleteCommandTest {
         dispatcher.execute("plots board grow rating", source());
 
         assertThat(ran).isEmpty();
-        assertThat(said)
-                .singleElement()
-                .satisfies(line ->
-                        assertThat(line).contains("/plots board plant <kind>").doesNotContain("/plots info"));
+        assertThat(said).hasSize(2);
+        assertThat(said.get(0)).isEqualTo("There is no /plots board grow rating.");
+        assertThat(said.get(1)).contains("/plots board plant <kind>").doesNotContain("/plots info");
     }
 
     @Test
@@ -227,9 +226,11 @@ class IncompleteCommandTest {
         dispatcher.execute("plots board plant rating twice", source());
 
         assertThat(ran).isEmpty();
-        assertThat(said).hasSize(2);
-        assertThat(said.get(0)).contains("/plots info - Read a plot").doesNotContain("board");
-        assertThat(said.get(1)).contains("/plots board plant <kind>").doesNotContain("info");
+        assertThat(said).hasSize(4);
+        assertThat(said.get(0)).isEqualTo("There is no /plots info now please.");
+        assertThat(said.get(1)).contains("/plots info - Read a plot").doesNotContain("board");
+        assertThat(said.get(2)).isEqualTo("There is no /plots board plant rating twice.");
+        assertThat(said.get(3)).contains("/plots board plant <kind>").doesNotContain("info");
     }
 
     @Test

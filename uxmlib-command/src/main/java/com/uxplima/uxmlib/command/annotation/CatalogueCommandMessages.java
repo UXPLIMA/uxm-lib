@@ -99,6 +99,15 @@ final class CatalogueCommandMessages implements CommandMessages {
     }
 
     @Override
+    public Component unknownWords(Locale locale, String command, String words) {
+        return line(
+                CommandLine.UNKNOWN_WORDS,
+                locale,
+                Text.placeholder("command", command),
+                Text.placeholder("words", words));
+    }
+
+    @Override
     public Component usageHeader(Locale locale) {
         return line(CommandLine.USAGE_HEADER, locale);
     }
