@@ -3,10 +3,23 @@
 ## [0.17.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.16.0...uxm-lib-v0.17.0) (2026-12-14)
 
 
-### Features
+Nothing breaks a caller of 0.16.0. Menus look different: tile titles take colours by meaning and by slot.
 
-* **gui:** paint a tile title by its meaning, then by its slot ([#156](https://github.com/UXPLIMA/uxm-lib/issues/156)) ([9da6247](https://github.com/UXPLIMA/uxm-lib/commit/9da62475be91f18f083c23e52ebb170943f7c9a4)), closes [#155](https://github.com/UXPLIMA/uxm-lib/issues/155)
-* **menu:** let an editor's delete button carry words under its title ([#159](https://github.com/UXPLIMA/uxm-lib/issues/159)) ([2af0eb1](https://github.com/UXPLIMA/uxm-lib/commit/2af0eb1a0259064c7c37374f274ca28f0d220cbc)), closes [#158](https://github.com/UXPLIMA/uxm-lib/issues/158)
+### Added
+
+- A tile line that names no colour (`tile: @menu.key`) is painted for its slot, so a menu file names no colour for a
+  tile. `MenuContext.slot()` says which slot the item being drawn sits in, so a tile built in code can be painted for
+  its slot too, and `Theme.isRoleColour(TextColor)` says whether a colour belongs to one of the theme's roles.
+- `EditorSpec.Builder.deleteLore(key)` and `EntityEditorView.Builder.deleteLore(key)` put words under an editor's
+  delete button title, such as what deleting removes. An editor without a delete button refuses them.
+
+### Changed
+
+- The menu engine paints a tile title by its meaning first, then by its slot. A title wholly in `bad`, `warn`, `good`
+  or `money` takes the theme gradient of that name when the theme holds one; a title in any other role colour takes
+  the colour wheel's arc at its slot. A title in a colour no role holds, or only partly coloured, keeps its colours.
+  Every tile, list entry, grid cell, editor property and bottom-inventory item is drawn with its slot. A theme with no
+  wheel and no meaning gradients draws exactly as before.
 
 ## [0.16.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.2...uxm-lib-v0.16.0) (2026-12-12)
 
