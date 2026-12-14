@@ -66,7 +66,7 @@ public final class ItemRenderer {
     private final Set<String> reportedBadHandlers = ConcurrentHashMap.newKeySet();
 
     /** A single {@code %token%} placeholder. {@code group(1)} is the bare token name. */
-    private static final Pattern PLACEHOLDER = Pattern.compile("%(\\w+)%");
+    private static final Pattern PLACEHOLDER = Pattern.compile("%(\\w[\\w-]*)%");
 
     /**
      * A {@code {math: <expr>}} block evaluated after the {@code %token%} pass; {@code group(1)} is the inner

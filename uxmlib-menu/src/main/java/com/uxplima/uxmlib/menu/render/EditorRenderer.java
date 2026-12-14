@@ -91,8 +91,12 @@ public final class EditorRenderer {
      * on the setting the player is looking at.
      */
     private ItemStack propertyButton(Player viewer, EditorSpec spec, EditableProperty property, int slot) {
+        // The value goes in twice: as value, which existing lines name, and as current, a name no theme role holds,
+        // so a plugin can ship a styled catalogue line such as "<subtext>Now: <value><current>" without the role
+        // painting over its placeholder.
+        String shown = property.valueLore(viewer);
         Component value = property.drawnValue(viewer)
-                .orElseGet(() -> guiText.text(viewer, spec.valueLore(), Map.of("value", property.valueLore(viewer))));
+                .orElseGet(() -> guiText.text(viewer, spec.valueLore(), Map.of("value", shown, "current", shown)));
         Component title = guiText.text(viewer, property.label());
         // Without the client's own lines: an armour or tool icon drew its armour points or attack damage under
         // whatever the property wrote.

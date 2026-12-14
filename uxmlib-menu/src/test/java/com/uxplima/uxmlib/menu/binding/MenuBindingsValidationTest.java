@@ -55,6 +55,20 @@ class MenuBindingsValidationTest {
     }
 
     @Test
+    void aNameWithAHyphenIsAWordAFileMayWrite() {
+        bindings.placeholder("shop-icon", ctx -> "DIAMOND");
+        MenuSpec spec = new MenuSpecLoader().parse("""
+                title = "Shop"
+                rows = 1
+                items {
+                  offer { slot = 0, material = "%shop-icon%", name = "%shop-icn%" }
+                }
+                """);
+
+        assertThat(bindings.validate(List.of(spec))).containsExactly("shop-icn");
+    }
+
+    @Test
     void aConfirmStepIsTheEnginesAndItsBranchesAreChecked() {
         bindings.action("shop:buy", ctx -> {});
         MenuSpec spec = new MenuSpecLoader().parse("""
