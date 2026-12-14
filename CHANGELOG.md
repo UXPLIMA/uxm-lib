@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
+
+
+### Features
+
+* **command:** read a help line's description from the catalogue ([#172](https://github.com/UXPLIMA/uxm-lib/issues/172)) ([76fb497](https://github.com/UXPLIMA/uxm-lib/commit/76fb497559ee1d07e15d5ee26b2b2c42b298023d)), closes [#171](https://github.com/UXPLIMA/uxm-lib/issues/171)
+
+
+### Bug Fixes
+
+* **common:** keep an operator's &lt;caps&gt; in a styled line ([#174](https://github.com/UXPLIMA/uxm-lib/issues/174)) ([dd4df71](https://github.com/UXPLIMA/uxm-lib/commit/dd4df71b10cb9f3f5a464baf350d9dbbfe9e6515)), closes [#173](https://github.com/UXPLIMA/uxm-lib/issues/173)
+* **menu:** cut a list value on the words a player reads ([#177](https://github.com/UXPLIMA/uxm-lib/issues/177)) ([d2745e9](https://github.com/UXPLIMA/uxm-lib/commit/d2745e97089d2bcc8a52803c5e8bc3e85bfb896c)), closes [#176](https://github.com/UXPLIMA/uxm-lib/issues/176)
+
 ## [0.18.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.0...uxm-lib-v0.18.1) (2026-12-14)
 
 
