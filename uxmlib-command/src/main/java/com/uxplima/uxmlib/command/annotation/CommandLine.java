@@ -63,6 +63,9 @@ public enum CommandLine implements MessageKey {
     /** The sender must wait before running this again. */
     ON_COOLDOWN("command.on-cooldown", "<red>You must wait <time> before using this again."),
 
+    /** Words no command takes, above the commands there are. */
+    UNKNOWN_WORDS("command.unknown-words", "<red>There is no /<command> <words>."),
+
     /** The first line of what a word that cannot end the command answers, above the commands it leads to. */
     USAGE_HEADER("command.usage-header", "<yellow>Usage:"),
 

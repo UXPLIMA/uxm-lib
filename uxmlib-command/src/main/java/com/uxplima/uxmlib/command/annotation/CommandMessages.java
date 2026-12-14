@@ -133,6 +133,18 @@ public interface CommandMessages {
     }
 
     /**
+     * Words no command takes were typed after {@code command}. The line is sent before the commands there are,
+     * so the sender reads that what they typed did nothing rather than taking the list for its answer.
+     *
+     * @param command the command the words were typed after, without the slash, e.g. {@code plots board}
+     * @param words everything that was typed after it
+     */
+    default Component unknownWords(Locale locale, String command, String words) {
+        Objects.requireNonNull(locale, "locale");
+        return red("There is no /" + command + " " + words + ".");
+    }
+
+    /**
      * The first line of what a word that cannot end the command answers when run on its own, above one line
      * for each command it leads to, laid out like a help page.
      */

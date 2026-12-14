@@ -20,6 +20,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.uxplima.uxmlib.command.Cmd;
 import com.uxplima.uxmlib.command.Gate;
+import com.uxplima.uxmlib.command.Sender;
 import com.uxplima.uxmlib.command.annotation.annotations.Command;
 import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.scheduler.Scheduler;
@@ -113,9 +114,25 @@ final class BrigadierRenderer {
         if (below.isEmpty()) {
             return;
         }
-        com.mojang.brigadier.Command<CommandSourceStack> answer = help
+        com.mojang.brigadier.Command<CommandSourceStack> listing = help
                 ? HelpRenderer.firstPage(rootName, below, resolvers)
                 : HelpRenderer.usage(rootName, below, resolvers);
+        // The words are named first: a help page on its own reads as the command's answer, and the sender is left
+        // thinking it ran and did nothing. The command is what was typed before them, values and all.
+        com.mojang.brigadier.Command<CommandSourceStack> answer = ctx -> {
+            CommandSourceStack source = ctx.getSource();
+            Locale locale = resolvers.locales().localeOf(Sender.audience(source));
+            String words = StringArgumentType.getString(ctx, STRAY);
+            String input = ctx.getInput();
+            String command = input.substring(0, Math.max(0, input.length() - words.length()))
+                    .strip();
+            if (command.startsWith("/")) {
+                command = command.substring(1);
+            }
+            Sender.of(source).send(resolvers.messages().unknownWords(locale, command, words));
+            listing.run(ctx);
+            return 0; // nothing ran, so a command block or a chained command sees a failure
+        };
         node.addChild(Cmd.argument(STRAY, StringArgumentType.greedyString())
                 .executes(answer)
                 .build());
