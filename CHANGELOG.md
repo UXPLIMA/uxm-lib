@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.0...uxm-lib-v0.18.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **menu:** keep an icon's own quiet lines with the vanilla tooltip on ([#169](https://github.com/UXPLIMA/uxm-lib/issues/169)) ([4534534](https://github.com/UXPLIMA/uxm-lib/commit/4534534223b70521ec8cfdf20e8be17483491e62)), closes [#168](https://github.com/UXPLIMA/uxm-lib/issues/168)
+
 ## [0.18.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.1...uxm-lib-v0.18.0) (2026-12-14)
 
 
