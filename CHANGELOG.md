@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.17.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.0...uxm-lib-v0.17.1) (2026-12-14)
+
+
+Nothing breaks a caller of 0.17.0.
+
+### Fixed
+
+- A menu token may hold a hyphen after its first character, such as `%shop-icon%`. It was never filled in: a material
+  fell back to stone and a line kept the token as written, though `MenuBindings.placeholder` accepted the name.
+  `10%-20%` and `5% - 10%` are still not tokens.
+- The editor fills a property's value under `current` as well as `value`. `value` is also a theme role, painted over
+  a catalogue line's placeholder when the catalogue loads, so a styled line such as `<subtext>Now: <value><current>`
+  can now be shipped in a catalogue.
+
 ## [0.17.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.16.0...uxm-lib-v0.17.0) (2026-12-14)
 
 
