@@ -110,15 +110,21 @@ final class RichMetaWriter {
      * already said what the button does. So the default silences {@link Tooltips#vanillaComponents()}, minus
      * whatever the {@code decor} block asked for: an operator who wrote {@code enchantments} or {@code trim} meant
      * that line to be read, and the line the client added by itself is the one nobody chose. {@code
-     * hide-vanilla-tooltip=false} gives every line back, and {@code hidden-components} names an exact set and wins
-     * over both.
+     * hide-vanilla-tooltip=false} leaves the item as it came: a plain material then shows every line, and an icon a
+     * plugin draws keeps the lines that plugin quieted on it (an auction house that writes a listing's enchantments
+     * itself quiets the client's). {@code hidden-components} names an exact set and wins over both.
      *
      * <p>This is about drawing and not about behaviour: hiding {@code EQUIPPABLE} removes the line, not the equip.
      * A menu stops the equip by cancelling the click, which is where that belongs.
      */
     static void hideVanillaLines(ItemStack item, RichMeta meta) {
-        Set<DataComponentType> hidden = hiddenFor(meta);
-        safely(() -> Tooltips.hide(item, hidden));
+        DataComponents components = meta.components();
+        boolean leftAsItCame = components.hiddenComponents().isEmpty()
+                && !components.hideVanillaTooltip().orElse(true);
+        if (!leftAsItCame) {
+            Set<DataComponentType> hidden = hiddenFor(meta);
+            safely(() -> Tooltips.hide(item, hidden));
+        }
         // After, not before: both live on the same component, and hiding the client's lines must not hand back a
         // tooltip the spec asked to take away entirely.
         meta.components()
