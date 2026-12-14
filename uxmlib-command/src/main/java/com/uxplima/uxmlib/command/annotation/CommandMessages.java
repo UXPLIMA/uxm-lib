@@ -187,6 +187,16 @@ public interface CommandMessages {
         return Component.text(description, NamedTextColor.GRAY);
     }
 
+    /**
+     * A branch's description, for the help line of the command {@code path} names ({@code lang.set}). A consumer whose
+     * catalogue holds the description in the reader's language answers with it; the default paints the words the
+     * {@code @Subcommand} wrote.
+     */
+    default Component helpDescription(Locale locale, String path, String description) {
+        Objects.requireNonNull(path, "path");
+        return helpDescription(locale, description);
+    }
+
     /** The hover on a help entry that has no description of its own. */
     default Component helpFillHint(Locale locale) {
         Objects.requireNonNull(locale, "locale");
