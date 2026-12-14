@@ -121,7 +121,13 @@ public final class ListProperty implements EditableProperty {
                     ? Optional.empty()
                     : Optional.of(guiText.text(viewer, keys.emptyValue()));
         }
-        return Optional.of(Component.text(cut(String.join(", ", lines))));
+        // Each entry is MiniMessage an operator wrote; the width is the width of what a player reads. Cut on the raw
+        // text, a hologram line that opened with a gradient tag kept one letter of its words.
+        List<String> read = new java.util.ArrayList<>(lines.size());
+        for (String line : lines) {
+            read.add(com.uxplima.uxmlib.text.Text.plain(com.uxplima.uxmlib.text.Text.mini(line)));
+        }
+        return Optional.of(Component.text(cut(String.join(", ", read))));
     }
 
     @Override
