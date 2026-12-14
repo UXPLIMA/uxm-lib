@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
+
+
+Nothing breaks a caller of 0.18.1.
+
+### Added
+
+- A help line's description can come from the catalogue in the reader's language:
+  `command.description.<path>`, where the path is the command's words without its arguments (`lang.set` for
+  `/lang set <language>`). `CatalogueCommandMessages` reads it and falls back to the `@Subcommand` description.
+  A `CommandMessages` of your own may override `helpDescription(Locale, String path, String description)`.
+
+### Fixed
+
+- `Styler.tokens` keeps an operator's `<caps>` markers in a line for a language written in small capitals, so
+  `<caps>` in an effect or action line converts at render as it does in a catalogue line. It dropped them for every
+  language.
+- A list property's value on an editor tile is cut on the words a player reads. Entries that open with a tag (a
+  gradient, a colour) spent the whole width on markup and showed a letter or two.
+
 ## [0.18.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.0...uxm-lib-v0.18.1) (2026-12-14)
 
 
