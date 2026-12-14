@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.0...uxm-lib-v0.17.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **menu:** fill hyphenated tokens and an editor value no role paints ([#162](https://github.com/UXPLIMA/uxm-lib/issues/162)) ([3831f56](https://github.com/UXPLIMA/uxm-lib/commit/3831f56d966b6cea5311e05ff124b2f3635a1d7d)), closes [#160](https://github.com/UXPLIMA/uxm-lib/issues/160) [#161](https://github.com/UXPLIMA/uxm-lib/issues/161)
+
 ## [0.17.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.16.0...uxm-lib-v0.17.0) (2026-12-14)
 
 
