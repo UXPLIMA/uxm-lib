@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.1...uxm-lib-v0.18.0) (2026-12-14)
+
+
+### Features
+
+* **command:** say which words no command takes ([#166](https://github.com/UXPLIMA/uxm-lib/issues/166)) ([759039d](https://github.com/UXPLIMA/uxm-lib/commit/759039da13bb8538e3f889f2325092f86bab604b)), closes [#165](https://github.com/UXPLIMA/uxm-lib/issues/165)
+
 ## [0.17.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.0...uxm-lib-v0.17.1) (2026-12-14)
 
 
