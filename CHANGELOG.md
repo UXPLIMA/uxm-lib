@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.17.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.16.0...uxm-lib-v0.17.0) (2026-12-14)
+
+
+### Features
+
+* **gui:** paint a tile title by its meaning, then by its slot ([#156](https://github.com/UXPLIMA/uxm-lib/issues/156)) ([9da6247](https://github.com/UXPLIMA/uxm-lib/commit/9da62475be91f18f083c23e52ebb170943f7c9a4)), closes [#155](https://github.com/UXPLIMA/uxm-lib/issues/155)
+* **menu:** let an editor's delete button carry words under its title ([#159](https://github.com/UXPLIMA/uxm-lib/issues/159)) ([2af0eb1](https://github.com/UXPLIMA/uxm-lib/commit/2af0eb1a0259064c7c37374f274ca28f0d220cbc)), closes [#158](https://github.com/UXPLIMA/uxm-lib/issues/158)
+
 ## [0.16.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.2...uxm-lib-v0.16.0) (2026-12-12)
 
 
