@@ -92,7 +92,13 @@ public final class Styler {
         Objects.requireNonNull(template, "template");
         Objects.requireNonNull(locale, "locale");
         Theme snapshot = theme;
-        return StyleTokens.expand(Typography.apply(template, false), snapshot, snapshot.smallCaps(locale));
+        boolean smallCaps = snapshot.smallCaps(locale);
+        // The line's own letters stay as written. A <caps> marker is kept for a language written in small capitals,
+        // so the operator's <caps>…</caps> converts at render as it does in a catalogue line; a language that keeps
+        // its letters loses the marker here. The pass used to drop it for every language.
+        String written =
+                smallCaps ? template.replace("<plain>", "").replace("</plain>", "") : Typography.apply(template, false);
+        return StyleTokens.expand(written, snapshot, smallCaps);
     }
 
     /**
