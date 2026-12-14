@@ -27,7 +27,7 @@ import com.uxplima.uxmlib.menu.render.ValueSpot;
 public final class ActionArguments {
 
     /** A single {@code %token%} placeholder; {@code group(1)} is the bare token name. Mirrors the renderer's pattern. */
-    private static final Pattern PLACEHOLDER = Pattern.compile("%(\\w+)%");
+    private static final Pattern PLACEHOLDER = Pattern.compile("%(\\w[\\w-]*)%");
 
     /** Prefix marking a token as a typed command argument resolved from the open arguments rather than the registry. */
     private static final String ARGUMENT_PREFIX = "argument_";

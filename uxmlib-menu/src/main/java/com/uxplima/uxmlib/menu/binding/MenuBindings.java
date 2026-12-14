@@ -44,7 +44,7 @@ import com.uxplima.uxmlib.menu.spec.RequirementSpec;
 public final class MenuBindings {
 
     /** Matches a {@code %token%} placeholder; the captured group is the bare id a feature registers. */
-    private static final Pattern PLACEHOLDER = Pattern.compile("%([a-zA-Z0-9_]+)%");
+    private static final Pattern PLACEHOLDER = Pattern.compile("%([a-zA-Z0-9_][a-zA-Z0-9_-]*)%");
 
     /** The prefix of a menu argument's token: {@code %argument_<name>%} reads the argument the menu opened with. */
     private static final String ARGUMENT_PREFIX = "argument_";
