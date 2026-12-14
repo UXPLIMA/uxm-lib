@@ -3,9 +3,15 @@
 ## [0.18.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.1...uxm-lib-v0.18.0) (2026-12-14)
 
 
-### Features
+Nothing breaks a caller of 0.17.1.
 
-* **command:** say which words no command takes ([#166](https://github.com/UXPLIMA/uxm-lib/issues/166)) ([759039d](https://github.com/UXPLIMA/uxm-lib/commit/759039da13bb8538e3f889f2325092f86bab604b)), closes [#165](https://github.com/UXPLIMA/uxm-lib/issues/165)
+### Added
+
+- A word that no command takes, at the root or below a word, and words after a command that is complete, are named
+  before the help page or usage that answers them: `There is no /uxmcrates massopen common.` The line is
+  `CommandMessages.unknownWords` and the catalogue key `command.unknown-words` (default
+  `<red>There is no /<command> <words>.`); write it in your language files. The command is shown as it was typed,
+  values included.
 
 ## [0.17.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.0...uxm-lib-v0.17.1) (2026-12-14)
 
