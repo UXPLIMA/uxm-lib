@@ -137,6 +137,19 @@ final class CatalogueCommandMessages implements CommandMessages {
         return line(CommandLine.HELP_DESCRIPTION, locale, Text.placeholder("description", description));
     }
 
+    /**
+     * The description under {@code command.description.<path>} in the reader's language, when the catalogue has one;
+     * the words the {@code @Subcommand} wrote otherwise.
+     */
+    @Override
+    public Component helpDescription(Locale locale, String path, String description) {
+        String written = messages.catalog().template(MessageKey.of(DESCRIPTION + path, description), locale);
+        return helpDescription(locale, written);
+    }
+
+    /** Where the catalog writes a help line's description for a language: {@code command.description.<path>}. */
+    static final String DESCRIPTION = "command.description.";
+
     @Override
     public Component helpFillHint(Locale locale) {
         return line(CommandLine.HELP_FILL_HINT, locale);

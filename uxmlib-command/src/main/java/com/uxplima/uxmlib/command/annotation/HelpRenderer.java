@@ -179,21 +179,36 @@ final class HelpRenderer {
         String command = "/" + root + (entry.usage().isEmpty() ? "" : " " + entry.usage());
         Component usage = messages.helpCommand(locale, command)
                 .clickEvent(ClickEvent.suggestCommand(command))
-                .hoverEvent(HoverEvent.showText(hoverText(entry, messages, locale)));
+                .hoverEvent(HoverEvent.showText(hoverText(root, entry, messages, locale)));
         Component line = Component.text("\n").append(usage);
         if (entry.description().isEmpty()) {
             return line;
         }
-        Component described = messages.helpDescription(locale, entry.description());
+        Component described = messages.helpDescription(locale, pathOf(root, entry), entry.description());
         return line.append(messages.helpSeparator(locale)).append(described);
     }
 
-    private static Component hoverText(Entry entry, CommandMessages messages, Locale locale) {
+    /**
+     * The words that name a help line's command, without its arguments, joined by dots: {@code lang.set} for
+     * {@code /lang set <language>}. A catalogue names a description in the reader's language under it.
+     */
+    static String pathOf(String root, Entry entry) {
+        StringBuilder path = new StringBuilder(root);
+        for (String word : entry.usage().split(" ", -1)) {
+            if (word.isEmpty() || word.startsWith("<") || word.startsWith("[")) {
+                continue;
+            }
+            path.append('.').append(word);
+        }
+        return path.toString();
+    }
+
+    private static Component hoverText(String root, Entry entry, CommandMessages messages, Locale locale) {
         // The description's words are the consumer's own and are shown as written; the stand-in for a missing
         // one, and the styling of both, belong to the message layer.
         return entry.description().isEmpty()
                 ? messages.helpFillHint(locale)
-                : messages.helpDescription(locale, entry.description());
+                : messages.helpDescription(locale, pathOf(root, entry), entry.description());
     }
 
     /** A previous/next footer that re-runs {@code /root help <page>}; {@code null} for a single-page list. */
