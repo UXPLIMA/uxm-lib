@@ -63,6 +63,7 @@ public final class EditorSpec {
     private final boolean hasBack;
     private final String backName;
     private final @Nullable Delete delete;
+    private final String deleteLore;
     private final Function<@Nullable Object, List<EditableProperty>> properties;
     private final Consumer<Player> onBack;
 
@@ -87,6 +88,10 @@ public final class EditorSpec {
         this.detailsHeader = builder.detailsHeader == null ? "" : builder.detailsHeader;
         this.action = builder.action == null ? "" : builder.action;
         this.delete = builder.delete;
+        this.deleteLore = builder.deleteLore == null ? "" : builder.deleteLore;
+        if (delete == null && !deleteLore.isEmpty()) {
+            throw new IllegalStateException("an editor without a delete button has no delete words");
+        }
         this.properties = Objects.requireNonNull(builder.properties, "properties");
         if (builder.withoutBack) {
             if (builder.backName != null || builder.onBack != null) {
@@ -163,6 +168,15 @@ public final class EditorSpec {
         return delete == null ? Optional.empty() : Optional.of(delete.name());
     }
 
+    /**
+     * The catalogue key of the words under the delete button's title, or empty when the button is drawn as its name
+     * alone. With words, the button is a tile like every other in the window: its title, read in the meaning its
+     * catalogue line gives it, and the words under it that say what goes and what stays.
+     */
+    public String deleteLore() {
+        return deleteLore;
+    }
+
     /** The catalogue key of the confirm window the engine gates the delete with, or empty when the caller gates. */
     public Optional<String> deleteConfirmTitle() {
         return delete == null ? Optional.empty() : Optional.ofNullable(delete.confirmTitle());
@@ -208,6 +222,7 @@ public final class EditorSpec {
         private @Nullable String action;
         private @Nullable String backName;
         private @Nullable Delete delete;
+        private @Nullable String deleteLore;
         private @Nullable Function<@Nullable Object, List<EditableProperty>> properties;
         private @Nullable Consumer<Player> onBack;
         private boolean withoutBack;
@@ -282,6 +297,15 @@ public final class EditorSpec {
                     Objects.requireNonNull(deleteName, "deleteName"),
                     null,
                     Objects.requireNonNull(onDelete, "onDelete"));
+            return this;
+        }
+
+        /**
+         * The catalogue key of the words under the delete button's title, drawn as a tile body: what the button
+         * takes away and the click line. The line is written whole in the catalogue, as a tile's lore is.
+         */
+        public Builder deleteLore(String deleteLore) {
+            this.deleteLore = Objects.requireNonNull(deleteLore, "deleteLore");
             return this;
         }
 

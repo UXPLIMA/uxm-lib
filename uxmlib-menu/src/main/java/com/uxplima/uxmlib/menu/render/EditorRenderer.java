@@ -174,11 +174,18 @@ public final class EditorRenderer {
             return;
         }
         EntityEditorLayout layout = spec.layout();
-        ItemStack delete = ItemBuilder.of(layout.deleteIcon())
-                .vanillaTooltip(false)
-                .name(guiText.text(viewer, spec.deleteName().orElseThrow()))
-                .build();
         int slot = layout.deleteSlot().getAsInt();
+        Component name = guiText.text(viewer, spec.deleteName().orElseThrow());
+        ItemBuilder button = ItemBuilder.of(layout.deleteIcon()).vanillaTooltip(false);
+        if (spec.deleteLore().isEmpty()) {
+            button = button.name(name);
+        } else {
+            // A tile like the properties beside it: the title on the first lore line, in the meaning its catalogue
+            // line gives it, and the words under it that say what goes.
+            button = button.name(Tiles.blankName())
+                    .lore(Tiles.titled(theme.get(), name, guiText.text(viewer, spec.deleteLore()), slot));
+        }
+        ItemStack delete = button.build();
         inv.setItem(slot, delete);
         state.recordButton(slot, () -> askThenDelete(spec, state, viewer));
     }
