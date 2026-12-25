@@ -32,4 +32,16 @@ public @interface Command {
 
     /** Whether to auto-generate a {@code help} subcommand listing the visible branches. */
     boolean help() default true;
+
+    /** The word that opens the help page. */
+    String helpWord() default "help";
+
+    /** Other words that open the help page. */
+    String[] helpAliases() default {};
+
+    /** Words that open the help page for the readers of one language, each {@code tag=word}, as {@code tr=yardım}. */
+    String[] helpLocalizedAliases() default {};
+
+    /** How many commands a help page lists. */
+    int helpPageSize() default 7;
 }

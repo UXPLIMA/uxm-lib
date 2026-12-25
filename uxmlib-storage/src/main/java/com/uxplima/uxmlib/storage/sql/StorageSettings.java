@@ -202,30 +202,30 @@ public record StorageSettings(
 
     /**
      * What a health check says of this store: the backend, where it is, the prefix and the version its migrations
-     * reached, for example {@code postgresql at db:5432/minecraft, prefix rows_, schema v4}. It only reads: a store
-     * nothing has migrated says so and is given no history table for the asking. The password is never in it.
+     * reached, for example {@code postgresql db:5432/minecraft, rows_*, v4}. It is names and numbers and no words, so
+     * it stands inside a line of any language. It only reads: a store nothing has migrated is {@code v0} and is given
+     * no history table for the asking, and one whose version cannot be read is {@code v?}. The password is never in
+     * it.
      */
     public String describe(Database opened) {
         Objects.requireNonNull(opened, "opened");
-        String where = backend.isFile()
-                ? backend.id() + " file " + file
-                : backend.id() + " at " + host + ":" + port + "/" + database;
-        return where + ", " + (tablePrefix.isEmpty() ? "no prefix" : "prefix " + tablePrefix) + ", " + schema(opened);
+        String where = backend.id() + " " + (backend.isFile() ? file : host + ":" + port + "/" + database);
+        return where + (tablePrefix.isEmpty() ? "" : ", " + tablePrefix + "*") + ", " + schema(opened);
     }
 
     private String schema(Database opened) {
         String history = SqlIdentifiers.identifier(historyTable(), "history table");
         try {
             if (!new SchemaIntrospector(opened).tableExists(history)) {
-                return "no schema recorded";
+                return "v0";
             }
             return new Sql(opened)
                     .queryFirst("SELECT MAX(version) FROM " + history, StatementBinder.NONE, row -> row.getInt(1))
                     .filter(version -> version > 0)
-                    .map(version -> "schema v" + version)
-                    .orElse("no schema recorded");
+                    .map(version -> "v" + version)
+                    .orElse("v0");
         } catch (StorageException unreadable) {
-            return "schema unreadable";
+            return "v?";
         }
     }
 

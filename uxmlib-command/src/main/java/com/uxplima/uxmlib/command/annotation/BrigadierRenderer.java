@@ -3,9 +3,12 @@ package com.uxplima.uxmlib.command.annotation;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.bukkit.entity.Player;
 
@@ -59,21 +62,55 @@ final class BrigadierRenderer {
         for (BranchModel branch : model.branches()) {
             attachBranch(root, model.handler(), branch, command.name(), words);
         }
+        HelpRenderer.Page help = new HelpRenderer.Page(command.helpWord(), command.helpPageSize());
         if (command.help()) {
-            root.then(HelpRenderer.helpLiteral(command.name(), model.branches(), resolvers));
+            helpWords(command, model.branches())
+                    .forEach((word, may) ->
+                            root.then(HelpRenderer.helpLiteral(word, help, command.name(), model.branches(), resolvers)
+                                    .requires(may)));
         }
         if (root.getCommand() == null) {
             // The command's own word always runs: with no bare branch of its own it shows what the command does.
             root.executes(
                     command.help()
-                            ? HelpRenderer.firstPage(command.name(), model.branches(), resolvers)
+                            ? HelpRenderer.firstPage(help, command.name(), model.branches(), resolvers)
                             : HelpRenderer.usage(command.name(), model.branches(), resolvers));
         }
         LiteralCommandNode<CommandSourceStack> node = root.build();
         List<Route> routes = routesOf(model.branches());
         answerIncomplete(node, List.of(), command.name(), routes);
-        answerStray(node, List.of(), command.name(), routes, command.help());
+        answerStray(node, List.of(), command.name(), routes, command.help() ? help : null);
         return node;
+    }
+
+    /**
+     * Every word that opens the help page, with who is shown it. A word one of the command's own branches starts with
+     * stays that branch's, except the help word itself, which was always there.
+     */
+    private Map<String, Gate> helpWords(Command command, List<BranchModel> branches) {
+        Map<String, Gate> words = new LinkedHashMap<>();
+        words.put(command.helpWord(), Gate.open());
+        Set<String> taken = new HashSet<>();
+        for (BranchModel branch : branches) {
+            if (branch.literals().length > 0) {
+                spellingsOf(branch, branch.literals()).forEach(spelling -> taken.add(spelling[0]));
+            }
+        }
+        for (String alias : command.helpAliases()) {
+            if (!taken.contains(alias)) {
+                words.putIfAbsent(alias, Gate.open());
+            }
+        }
+        Map<String, List<String>> localized = new LinkedHashMap<>();
+        for (String raw : command.helpLocalizedAliases()) {
+            LocaleTags.entry(raw)
+                    .filter(entry -> !taken.contains(entry.word()))
+                    .ifPresent(entry -> localized
+                            .computeIfAbsent(entry.word(), ignored -> new ArrayList<>())
+                            .add(entry.tag()));
+        }
+        localized.forEach((word, tags) -> words.putIfAbsent(word, readersOf(tags)));
+        return words;
     }
 
     /** The argument that takes whatever was typed where the command expected nothing more, or no such word. */
@@ -95,11 +132,11 @@ final class BrigadierRenderer {
             List<String> path,
             String rootName,
             List<Route> routes,
-            boolean help) {
+            HelpRenderer.@Nullable Page help) {
         for (CommandNode<CommandSourceStack> child : List.copyOf(node.getChildren())) {
             List<String> at = new ArrayList<>(path);
             at.add(child.getName());
-            answerStray(child, at, rootName, routes, false);
+            answerStray(child, at, rootName, routes, null);
         }
         if (takesTheRest(node)
                 || node.getChildren().stream().anyMatch(child -> child instanceof ArgumentCommandNode<?, ?>)) {
@@ -114,9 +151,9 @@ final class BrigadierRenderer {
         if (below.isEmpty()) {
             return;
         }
-        com.mojang.brigadier.Command<CommandSourceStack> listing = help
-                ? HelpRenderer.firstPage(rootName, below, resolvers)
-                : HelpRenderer.usage(rootName, below, resolvers);
+        com.mojang.brigadier.Command<CommandSourceStack> listing = help == null
+                ? HelpRenderer.usage(rootName, below, resolvers)
+                : HelpRenderer.firstPage(help, rootName, below, resolvers);
         // The words are named first: a help page on its own reads as the command's answer, and the sender is left
         // thinking it ran and did nothing. The command is what was typed before them, values and all.
         com.mojang.brigadier.Command<CommandSourceStack> answer = ctx -> {

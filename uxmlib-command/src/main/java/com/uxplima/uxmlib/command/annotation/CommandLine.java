@@ -72,13 +72,22 @@ public enum CommandLine implements MessageKey {
     /** The first line of a help page. */
     HELP_HEADER("command.help-header", "<yellow>/<command> help (<page>/<pages>)"),
 
-    /** The command part of a help line. */
+    /**
+     * A whole help line: {@code <command>}, {@code <arguments>} (each with a space before it) and
+     * {@code <description>}. A catalogue that holds it needs none of the three parts below.
+     */
+    HELP_ENTRY("command.help-entry", "<white>/<command><arguments><gray> - <description>"),
+
+    /** A whole help line for a command nothing describes. */
+    HELP_ENTRY_BARE("command.help-entry-bare", "<white>/<command><arguments>"),
+
+    /** The command part of a help line, for a catalogue without {@link #HELP_ENTRY}. */
     HELP_COMMAND("command.help-command", "<white><command>"),
 
-    /** What stands between a command and its description. */
+    /** What stands between a command and its description, for a catalogue without {@link #HELP_ENTRY}. */
     HELP_SEPARATOR("command.help-separator", "<gray> - "),
 
-    /** The description part of a help line. */
+    /** The description part of a help line, for a catalogue without {@link #HELP_ENTRY}. */
     HELP_DESCRIPTION("command.help-description", "<gray><description>"),
 
     /** The hover on a help line, which writes the command into the chat box when clicked. */
