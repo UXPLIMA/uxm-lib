@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.19.0...uxm-lib-v0.19.1) (2026-12-25)
+
+
+### Features
+
+* **command:** word help and health lines from the language files ([#182](https://github.com/UXPLIMA/uxm-lib/issues/182)) ([0353b11](https://github.com/UXPLIMA/uxm-lib/commit/0353b1103de677f246519969d39ec8ab65e89e08)), closes [#181](https://github.com/UXPLIMA/uxm-lib/issues/181)
+
+
+### Bug Fixes
+
+* **command:** name a help description by its config key ([#179](https://github.com/UXPLIMA/uxm-lib/issues/179)) ([34fe849](https://github.com/UXPLIMA/uxm-lib/commit/34fe84972e9ab225533afee09e774eb66747b151)), closes [#178](https://github.com/UXPLIMA/uxm-lib/issues/178)
+
 ## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
 
 
