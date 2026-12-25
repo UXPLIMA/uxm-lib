@@ -146,10 +146,35 @@ is shown when no language file has the line.
 command {
   description {
     lang {
+      root     = "Languages"
       lang-set = "Pick the language you read"
     }
   }
+  argument {
+    language = "language"
+  }
 }
+```
+
+`root` describes the bare command. `command.argument.<name>` is what the help page and a rejected value call an
+argument. A help line is one template, `command.help-entry`, with `<command>`, `<arguments>` (a space before each) and
+`<description>`; `command.help-entry-bare` is the same line for a command nothing describes.
+
+The `help` block of `commands.conf`, beside `commands`, names the word that opens the page:
+
+```hocon
+help {
+  name      = "help"
+  aliases   = []
+  page-size = 7
+  localized-aliases { tr = ["yardım"] }
+}
+```
+
+One test keeps a plugin from shipping a line some language lacks:
+
+```java
+assertThat(LanguageCoverage.missing(AdminCommand.class, List.of(Keys.values()))).isEmpty();
 ```
 
 The template each key ships is plain MiniMessage in the vanilla colours, and it is meant to be replaced. A
@@ -162,6 +187,6 @@ Each method receives the sender's locale and the *values*: the bad input, the al
 Never a finished English sentence, since no other language puts those words in the same order. Every
 method has a default, so a plugin that ignores the seam keeps the English it always had.
 
-The help page is worth overriding even in an English-only plugin: `helpCommand`, `helpSeparator` and
-`helpDescription` are the only way to restyle it, because that text is generated inside this jar and no
+A plugin without a catalog restyles the page through `CommandMessages.helpEntry`, or through `helpCommand`,
+`helpSeparator` and `helpDescription`, because that text is generated inside this jar and no
 style pass over a plugin's own resources can see it.

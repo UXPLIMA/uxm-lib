@@ -43,6 +43,13 @@ import org.spongepowered.configurate.ConfigurationNode;
  * {@code localized-aliases { tr = ["arsa"] }}. A root word becomes an ordinary alias that
  * {@link LocalizedAliasVisibility} keeps out of other readers' command lists. A branch word is answered for its
  * readers and the console only.
+ *
+ * <p>The {@code help} block beside {@code commands} names the word that opens every help page, and how many commands a
+ * page lists:
+ *
+ * <pre>{@code
+ * help { name = "help", aliases = [], page-size = 7, localized-aliases { tr = ["yardım"] } }
+ * }</pre>
  */
 public final class ConfiguredCommands {
 
@@ -81,6 +88,8 @@ public final class ConfiguredCommands {
             return List.copyOf(written);
         }
     }
+
+    private static final String HELP = "help";
 
     private final HoconConfig config;
 
@@ -214,13 +223,39 @@ public final class ConfiguredCommands {
                 .forEach(words -> words.stream()
                         .filter(word -> !word.equals(entry.name()) && !aliases.contains(word))
                         .forEach(aliases::add));
+        Entry help = help();
         return List.of(Replacements.of(
                 Command.class,
                 Map.of(
                         "name", entry.name(),
                         "aliases", aliases.toArray(new String[0]),
                         "localizedAliases", entry.writtenLocalizedAliases().toArray(new String[0]),
-                        "description", fromConfig.description())));
+                        "description", fromConfig.description(),
+                        "helpWord", help.name(),
+                        "helpAliases", help.aliases().toArray(new String[0]),
+                        "helpLocalizedAliases", help.writtenLocalizedAliases().toArray(new String[0]),
+                        "helpPageSize", Math.clamp(config.getInt("help.page-size", 7), 1, 50))));
+    }
+
+    /**
+     * The words that open the help page of every command, from the {@code help} block beside {@code commands}. A word
+     * that is blank or holds a space cannot be typed as one word, so it is dropped, and {@code help} stands in for the
+     * name.
+     */
+    public Entry help() {
+        String name = config.getString("help.name", HELP).strip();
+        return new Entry(
+                isWord(name) ? name : HELP,
+                config.getList("help.aliases", String.class).stream()
+                        .map(String::strip)
+                        .filter(ConfiguredCommands::isWord)
+                        .toList(),
+                true,
+                localizedOf(config.nodeAt("help", "localized-aliases")));
+    }
+
+    private static boolean isWord(String text) {
+        return !text.isEmpty() && !text.contains(" ");
     }
 
     private List<Annotation> branchOf(FromConfig fromConfig, Method method) {

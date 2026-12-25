@@ -8,6 +8,7 @@ import java.util.Optional;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import com.uxplima.uxmlib.common.Durations;
 import com.uxplima.uxmlib.text.Text;
@@ -137,6 +138,9 @@ final class CatalogueCommandMessages implements CommandMessages {
         return line(CommandLine.HELP_DESCRIPTION, locale, Text.placeholder("description", description));
     }
 
+    /** Where the catalog writes a help line's description for a language: {@code command.description.<path>}. */
+    static final String DESCRIPTION = "command.description.";
+
     /**
      * The description under {@code command.description.<path>} in the reader's language, when the catalogue has one;
      * the words the {@code @Subcommand} wrote otherwise. The catalogue's own line is the operator's, so its colours are
@@ -144,16 +148,39 @@ final class CatalogueCommandMessages implements CommandMessages {
      */
     @Override
     public Component helpDescription(Locale locale, String path, String description) {
-        String key = DESCRIPTION + path;
-        if (!messages.catalog().declares(key)) {
-            return helpDescription(locale, description);
-        }
-        Component written = line(MessageKey.of(key, description), locale);
-        return line(CommandLine.HELP_DESCRIPTION, locale, Text.component("description", written));
+        return line(
+                CommandLine.HELP_DESCRIPTION,
+                locale,
+                Text.component("description", described(locale, path, description)));
     }
 
-    /** Where the catalog writes a help line's description for a language: {@code command.description.<path>}. */
-    static final String DESCRIPTION = "command.description.";
+    /** The whole line from {@link CommandLine#HELP_ENTRY}, or from its three parts in a catalogue without it. */
+    @Override
+    public Component helpEntry(Locale locale, HelpEntry entry) {
+        if (!messages.catalog().declares(CommandLine.HELP_ENTRY.path())) {
+            return CommandMessages.super.helpEntry(locale, entry);
+        }
+        StringBuilder arguments = new StringBuilder();
+        for (HelpEntry.Argument argument : entry.arguments()) {
+            arguments.append(' ').append(argument.written(named(argument.name(), locale)));
+        }
+        Component description = described(locale, entry.path(), entry.description());
+        boolean bare =
+                PlainTextComponentSerializer.plainText().serialize(description).isBlank();
+        return line(
+                bare ? CommandLine.HELP_ENTRY_BARE : CommandLine.HELP_ENTRY,
+                locale,
+                Text.placeholder("command", entry.command()),
+                Text.placeholder("arguments", arguments.toString()),
+                Text.component("description", description));
+    }
+
+    private Component described(Locale locale, String path, String description) {
+        String key = DESCRIPTION + path;
+        return messages.catalog().declares(key)
+                ? line(new Described(key, description), locale)
+                : Component.text(description);
+    }
 
     @Override
     public Component helpFillHint(Locale locale) {
@@ -190,4 +217,7 @@ final class CatalogueCommandMessages implements CommandMessages {
         Objects.requireNonNull(locale, "locale");
         return Text.mini(messages.catalog().template(key, locale), resolvers);
     }
+
+    /** A description's key, whose default is what the code wrote, which may be nothing. */
+    private record Described(String path, String defaultTemplate) implements MessageKey {}
 }

@@ -198,7 +198,28 @@ public interface CommandMessages {
         return helpDescription(locale, description);
     }
 
-    /** The hover on a help entry that has no description of its own. */
+    /**
+     * One help line. The click that writes the command into the chat box and the hover are the renderer's; the wording
+     * and the colours are yours. The default puts {@link #helpCommand}, {@link #helpSeparator} and
+     * {@link #helpDescription(Locale, String, String)} side by side.
+     */
+    default Component helpEntry(Locale locale, HelpEntry entry) {
+        Objects.requireNonNull(locale, "locale");
+        Objects.requireNonNull(entry, "entry");
+        StringBuilder command = new StringBuilder("/").append(entry.command());
+        for (HelpEntry.Argument argument : entry.arguments()) {
+            command.append(' ').append(argument.written(argument.name()));
+        }
+        Component line = helpCommand(locale, command.toString());
+        return entry.description().isEmpty()
+                ? line
+                : Component.empty()
+                        .append(line)
+                        .append(helpSeparator(locale))
+                        .append(helpDescription(locale, entry.path(), entry.description()));
+    }
+
+    /** The hover on a help line. */
     default Component helpFillHint(Locale locale) {
         Objects.requireNonNull(locale, "locale");
         return Component.text("Click to fill in this command");
