@@ -137,6 +137,21 @@ reads every line from the catalog under the `CommandLine` keys (`command.player-
 the rest), so the command layer is translated and painted with everything else, and an operator can re-word any
 of it in their language file.
 
+A command's description on the help page is a catalog line too: `command.description.<command>.<branch>`, by the
+keys the two `@FromConfig` annotations carry, so a word renamed in `commands.conf` keeps its description. A command
+not read from that file is named by its words instead (`lang.set`). The `description` in the annotation is only what
+is shown when no language file has the line.
+
+```hocon
+command {
+  description {
+    lang {
+      lang-set = "Pick the language you read"
+    }
+  }
+}
+```
+
 The template each key ships is plain MiniMessage in the vanilla colours, and it is meant to be replaced. A
 default has to read correctly for a consumer who wires no style layer at all, and MiniMessage leaves a tag it
 does not know as literal text, so a default written in one plugin's own vocabulary would reach that consumer's
