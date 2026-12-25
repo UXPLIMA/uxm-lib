@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.CodeSource;
@@ -43,6 +44,9 @@ public final class LanguageCoverage {
     /** The lines {@link CommandLine#HELP_ENTRY} takes the place of. */
     private static final Set<CommandLine> PARTS =
             EnumSet.of(CommandLine.HELP_COMMAND, CommandLine.HELP_SEPARATOR, CommandLine.HELP_DESCRIPTION);
+
+    /** How a class file writes that the class, or a method of it, carries {@link FromConfig}. */
+    private static final String NAMED_IN_CONFIG = FromConfig.class.descriptorString();
 
     private LanguageCoverage() {}
 
@@ -134,6 +138,10 @@ public final class LanguageCoverage {
                 List<Class<?>> handlers = new ArrayList<>();
                 for (Path file :
                         files.filter(path -> path.toString().endsWith(".class")).toList()) {
+                    // Loading every class would ask for what only the server has.
+                    if (!Files.readString(file, StandardCharsets.ISO_8859_1).contains(NAMED_IN_CONFIG)) {
+                        continue;
+                    }
                     String name =
                             root.relativize(file).toString().replace('\\', '.').replace('/', '.');
                     Class<?> type = Class.forName(

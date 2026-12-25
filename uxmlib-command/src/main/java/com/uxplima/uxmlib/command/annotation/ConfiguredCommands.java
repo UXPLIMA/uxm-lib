@@ -234,7 +234,7 @@ public final class ConfiguredCommands {
                         "helpWord", help.name(),
                         "helpAliases", help.aliases().toArray(new String[0]),
                         "helpLocalizedAliases", help.writtenLocalizedAliases().toArray(new String[0]),
-                        "helpPageSize", Math.clamp(config.getInt("help.page-size", 7), 1, 50))));
+                        "helpPageSize", helpPageSize())));
     }
 
     /**
@@ -252,6 +252,11 @@ public final class ConfiguredCommands {
                         .toList(),
                 true,
                 localizedOf(config.nodeAt("help", "localized-aliases")));
+    }
+
+    /** How many commands a help page lists, from {@code help.page-size}. */
+    public int helpPageSize() {
+        return Math.clamp(config.getInt("help.page-size", 7), 1, 50);
     }
 
     private static boolean isWord(String text) {
