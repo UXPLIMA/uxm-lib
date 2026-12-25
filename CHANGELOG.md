@@ -3,14 +3,27 @@
 ## [0.19.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.19.0...uxm-lib-v0.19.1) (2026-12-25)
 
 
-### Features
+Nothing breaks a caller of 0.19.0. `StorageSettings.describe` returns a shorter text, without words.
 
-* **command:** word help and health lines from the language files ([#182](https://github.com/UXPLIMA/uxm-lib/issues/182)) ([0353b11](https://github.com/UXPLIMA/uxm-lib/commit/0353b1103de677f246519969d39ec8ab65e89e08)), closes [#181](https://github.com/UXPLIMA/uxm-lib/issues/181)
+### Added
 
+- A help line comes whole from the catalogue: `command.help-entry` and `command.help-entry-bare` set its layout,
+  `command.argument.<name>` names an argument, `command.usage-header` opens a usage list, and
+  `command.description.<path>` describes a command, with `root` for the bare one.
+- `commands.conf` takes a `help` block: `name`, `aliases`, `page-size` (1 to 50) and `localized-aliases`.
+- `HealthResult.ok`, `warn` and `fail` take a `MessageKey` and its values, and `HealthLines` renders a report in the
+  reader's language. The forms that take a sentence stay.
+- `LanguageCoverage.missing` lists every line, description and argument name a shipped language file lacks, for one
+  test per plugin.
 
-### Bug Fixes
+### Changed
 
-* **command:** name a help description by its config key ([#179](https://github.com/UXPLIMA/uxm-lib/issues/179)) ([34fe849](https://github.com/UXPLIMA/uxm-lib/commit/34fe84972e9ab225533afee09e774eb66747b151)), closes [#178](https://github.com/UXPLIMA/uxm-lib/issues/178)
+- `StorageSettings.describe` says names and numbers only, as in `sqlite data.db, rows_*, v4`, so it fits a line in any
+  language.
+
+### Fixed
+
+- A help description is found by the command's key in `commands.conf`, so renaming a command keeps its description.
 
 ## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
 
