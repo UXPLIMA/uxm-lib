@@ -1,7 +1,30 @@
 # Changelog
 
-## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
+## [0.19.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.19.0...uxm-lib-v0.19.1) (2026-12-25)
 
+Nothing breaks a caller of 0.19.0. `StorageSettings.describe` returns a shorter text, without words.
+
+### Added
+
+- A help line comes whole from the catalogue: `command.help-entry` and `command.help-entry-bare` set its layout,
+  `command.argument.<name>` names an argument, `command.usage-header` opens a usage list, and
+  `command.description.<path>` describes a command, with `root` for the bare one.
+- `commands.conf` takes a `help` block: `name`, `aliases`, `page-size` (1 to 50) and `localized-aliases`.
+- `HealthResult.ok`, `warn` and `fail` take a `MessageKey` and its values, and `HealthLines` renders a report in the
+  reader's language. The forms that take a sentence stay.
+- `LanguageCoverage.missing` lists every line, description and argument name a shipped language file lacks, for one
+  test per plugin.
+
+### Changed
+
+- `StorageSettings.describe` says names and numbers only, as in `sqlite data.db, rows_*, v4`, so it fits a line in any
+  language.
+
+### Fixed
+
+- A help description is found by the command's key in `commands.conf`, so renaming a command keeps its description.
+
+## [0.19.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.1...uxm-lib-v0.19.0) (2026-12-14)
 
 Nothing breaks a caller of 0.18.1.
 
@@ -22,7 +45,6 @@ Nothing breaks a caller of 0.18.1.
 
 ## [0.18.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.18.0...uxm-lib-v0.18.1) (2026-12-14)
 
-
 Nothing breaks a caller of 0.18.0.
 
 ### Fixed
@@ -33,7 +55,6 @@ Nothing breaks a caller of 0.18.0.
   had them back. `hidden-components` still names an exact set and wins.
 
 ## [0.18.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.1...uxm-lib-v0.18.0) (2026-12-14)
-
 
 Nothing breaks a caller of 0.17.1.
 
@@ -47,7 +68,6 @@ Nothing breaks a caller of 0.17.1.
 
 ## [0.17.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.17.0...uxm-lib-v0.17.1) (2026-12-14)
 
-
 Nothing breaks a caller of 0.17.0.
 
 ### Fixed
@@ -60,7 +80,6 @@ Nothing breaks a caller of 0.17.0.
   can now be shipped in a catalogue.
 
 ## [0.17.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.16.0...uxm-lib-v0.17.0) (2026-12-14)
-
 
 Nothing breaks a caller of 0.16.0. Menus look different: tile titles take colours by meaning and by slot.
 
@@ -82,7 +101,6 @@ Nothing breaks a caller of 0.16.0. Menus look different: tile titles take colour
 
 ## [0.16.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.2...uxm-lib-v0.16.0) (2026-12-12)
 
-
 Nothing breaks a caller of 0.15.2.
 
 ### Added
@@ -93,7 +111,6 @@ Nothing breaks a caller of 0.15.2.
   is gated in the caller's own handler, because the engine's confirm sends "no" to where the back button would be.
 
 ## [0.15.2](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.1...uxm-lib-v0.15.2) (2026-12-11)
-
 
 Nothing breaks a caller of 0.15.1.
 
@@ -106,7 +123,6 @@ Nothing breaks a caller of 0.15.1.
 
 ## [0.15.1](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.15.0...uxm-lib-v0.15.1) (2026-12-07)
 
-
 Nothing breaks a caller of 0.15.0.
 
 ### Fixed
@@ -117,7 +133,6 @@ Nothing breaks a caller of 0.15.0.
   The check reads the actions the step runs rather than the step's own head.
 
 ## [0.15.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.14.0...uxm-lib-v0.15.0) (2026-12-07)
-
 
 Nothing breaks a caller of 0.14.0. Use this release instead of 0.14.0: the 0.14.0 upload stopped half way, and
 `uxmlib-schematic` and `uxmlib-storage` 0.14.0 cannot be resolved.
@@ -135,7 +150,6 @@ Nothing breaks a caller of 0.14.0. Use this release instead of 0.14.0: the 0.14.
   refused or repeated upload no longer leaves modules without a pom.
 
 ## [0.14.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.13.0...uxm-lib-v0.14.0) (2026-12-06)
-
 
 Nothing breaks a caller of 0.13.0. A player never sees Brigadier's "Unknown or incomplete command" from an annotated
 command, and an operator's own lines can use the theme's roles.
@@ -158,7 +172,6 @@ command, and an operator's own lines can use the theme's roles.
 
 ## [0.13.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.12.0...uxm-lib-v0.13.0) (2026-11-30)
 
-
 Nothing breaks a caller of 0.12.0. Region filters and claim gates now see the uxmEssentials guard, the region
 protection that replaces WorldGuard on a server running uxmEssentials.
 
@@ -180,7 +193,6 @@ protection that replaces WorldGuard on a server running uxmEssentials.
   no cached copy failed.
 
 ## [0.12.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.11.0...uxm-lib-v0.12.0) (2026-11-18)
-
 
 Nothing breaks a caller of 0.11.0. UXM plugins can now share the `%uxm_<plugin>_<path>%` placeholders side by side.
 
@@ -211,7 +223,6 @@ Nothing breaks a caller of 0.11.0. UXM plugins can now share the `%uxm_<plugin>_
   plugin that registers `uxm` on its own replaces every other UXM plugin's placeholders. Use `SharedPlaceholders`.
 
 ## [0.11.0](https://github.com/UXPLIMA/uxm-lib/compare/uxm-lib-v0.10.0...uxm-lib-v0.11.0) (2026-11-18)
-
 
 Nothing breaks a caller of 0.10.0. A board can now draw an offline-mode or Bedrock player's head from the skin the
 plugin stored for them.
