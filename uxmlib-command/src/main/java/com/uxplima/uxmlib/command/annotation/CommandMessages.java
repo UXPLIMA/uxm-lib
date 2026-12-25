@@ -188,7 +188,8 @@ public interface CommandMessages {
     }
 
     /**
-     * A branch's description, for the help line of the command {@code path} names ({@code lang.set}). A consumer whose
+     * A branch's description, for the help line {@code path} names: by its keys in {@code commands.conf}
+     * ({@code lang.lang-set}), or by its words ({@code lang.set}) when it is not read from there. A consumer whose
      * catalogue holds the description in the reader's language answers with it; the default paints the words the
      * {@code @Subcommand} wrote.
      */

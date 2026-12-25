@@ -16,6 +16,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.uxplima.uxmlib.command.Cmd;
 import com.uxplima.uxmlib.command.Sender;
 import com.uxplima.uxmlib.command.annotation.annotations.Arg;
+import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
 import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 
@@ -34,8 +35,17 @@ final class HelpRenderer {
     /** How many help lines a page shows before the previous/next footer. */
     static final int PER_PAGE = 7;
 
-    /** A single help line: how the branch is invoked, its description, and the permission gating it. */
-    record Entry(String usage, String description, String permission) {}
+    /**
+     * A single help line: how the branch is invoked, its description, the permission gating it, and the config key
+     * that names it whatever the operator calls the command ({@code lang.lang-set}); empty for a branch no config
+     * file names.
+     */
+    record Entry(String usage, String description, String permission, String key) {
+
+        Entry(String usage, String description, String permission) {
+            this(usage, description, permission, "");
+        }
+    }
 
     /** A {@code help [page]} node that lists the visible branches of {@code root}, paginated, when run. */
     static LiteralArgumentBuilder<CommandSourceStack> helpLiteral(
@@ -105,10 +115,20 @@ final class HelpRenderer {
             AnnotatedView methodView = branch.methodView();
             Subcommand sub = java.util.Objects.requireNonNull(methodView.get(Subcommand.class), "@Subcommand");
             Permission permission = methodView.get(Permission.class);
-            entries.add(
-                    new Entry(usageOf(branch, sub), sub.description(), permission == null ? "" : permission.value()));
+            entries.add(new Entry(
+                    usageOf(branch, sub),
+                    sub.description(),
+                    permission == null ? "" : permission.value(),
+                    keyOf(branch)));
         }
         return entries;
+    }
+
+    /** The command's key and the branch's key in {@code commands.conf}, or empty when either is not read from it. */
+    private static String keyOf(BranchModel branch) {
+        FromConfig command = branch.classView().get(FromConfig.class);
+        FromConfig word = branch.methodView().get(FromConfig.class);
+        return command == null || word == null ? "" : command.value() + "." + word.value();
     }
 
     /** The usage path of a branch: its literal path plus {@code <name>}/{@code [name]} per argument. */
@@ -189,10 +209,14 @@ final class HelpRenderer {
     }
 
     /**
-     * The words that name a help line's command, without its arguments, joined by dots: {@code lang.set} for
-     * {@code /lang set <language>}. A catalogue names a description in the reader's language under it.
+     * What a catalogue names a help line's description by. A command read from {@code commands.conf} is named by its
+     * keys there ({@code lang.lang-set}), so a renamed word keeps its description. Any other is named by its words
+     * without the arguments: {@code lang.set} for {@code /lang set <language>}.
      */
     static String pathOf(String root, Entry entry) {
+        if (!entry.key().isEmpty()) {
+            return entry.key();
+        }
         StringBuilder path = new StringBuilder(root);
         for (String word : entry.usage().split(" ", -1)) {
             if (word.isEmpty() || word.startsWith("<") || word.startsWith("[")) {
